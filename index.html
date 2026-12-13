@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Enstars!! Global Pulls & Events Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #242424;
+      color: #e2e2e2;
+      font-family: 'Roboto', Arial, Helvetica, sans-serif;
+      font-weight: 400;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .ak-table th, .ak-table td {
+      border-bottom: 1px solid #383838;
+      border-right: 1px solid #333333;
+    }
+    .ak-table tr:hover td:not([rowspan]) {
+      filter: brightness(1.1);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #1c1c1c; }
+    ::-webkit-scrollbar-thumb { background: #4b4b4b; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen pb-16 text-[13px]">
+
+  <!-- TOP HEADER -->
+  <header class="bg-[#2c2c2c] border-b border-[#3d3d3d] px-4 sticky top-0 z-30 shadow-md">
+    <div class="w-[92%] max-w-[1300px] mx-auto min-h-[76px] py-2.5 flex flex-wrap items-center justify-center gap-7">
+      
+      <div class="flex items-center gap-3.5">
+        <!-- Character Mascot (Arknights style, flush with bottom border) -->
+        <div id="header-mascot-slot" onclick="openImgModal('site_mascot')" title="Click to set header character PNG"
+          class="self-end -mb-2.5 cursor-pointer group relative flex items-end justify-center shrink-0">
+        </div>
+        <h1 class="text-xl font-normal text-neutral-100 tracking-wide">
+          Enstars!! Pulls Calculator
+        </h1>
+      </div>
+
+      <!-- Resource Badges -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center bg-[#bae6fd] text-[#0c2d48] rounded px-3.5 py-1.5 shadow-sm" title="Free Diamonds">
+          <span class="mr-2 flex items-center" data-icon="dia" data-icon-size="w-5 h-5"></span>
+          <input type="number" id="top-dia" oninput="updateProfile()"
+            class="w-24 bg-transparent font-medium text-center focus:outline-none text-base" />
+        </div>
+
+        <div class="flex items-center bg-[#b9e67d] text-[#1c3306] rounded px-3.5 py-1.5 shadow-sm" title="Dia Scout Tickets">
+          <span class="mr-2 flex items-center" data-icon="ticket" data-icon-size="w-5 h-5"></span>
+          <input type="number" id="top-tickets" oninput="updateProfile()"
+            class="w-16 bg-transparent font-medium text-center focus:outline-none text-base" />
+        </div>
+
+        <div class="flex items-center bg-[#f3da7e] text-[#3d2e04] rounded px-3.5 py-1.5 shadow-sm" title="Paid Diamonds">
+          <span class="mr-2 flex items-center" data-icon="paid" data-icon-size="w-5 h-5"></span>
+          <input type="number" id="top-paid" oninput="updateProfile()"
+            class="w-20 bg-transparent font-medium text-center focus:outline-none text-base" />
+        </div>
+
+        <label class="flex items-center gap-2 bg-[#e5e5e5] text-[#222] rounded px-3.5 py-1.5 cursor-pointer select-none shadow-sm hover:bg-white transition">
+          <input type="checkbox" id="chk-pass" onchange="updateProfile()" class="w-4 h-4 accent-sky-600" />
+          <span class="text-sm font-medium">card</span>
+          <span class="flex items-center" data-icon="card" data-icon-size="w-5 h-5"></span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- SETTINGS & TIPS -->
+  <section class="w-[92%] max-w-[1300px] mx-auto mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+    
+    <!-- Settings -->
+    <div class="bg-[#303030] border border-[#424242] rounded p-3.5 text-xs space-y-2 shadow">
+      <div class="text-neutral-300 flex items-center justify-between text-sm border-b border-[#404040] pb-1.5">
+        <span class="flex items-center gap-1.5"><span>⚙</span> settings</span>
+        <span class="text-xs text-sky-400" id="daily-calc-preview">+50 Dia / day</span>
+      </div>
+      
+      <div class="flex items-center justify-between text-neutral-400 bg-[#252525] px-2.5 py-1 rounded border border-[#3a3a3a]">
+        <span>Daily Missions (guaranteed baseline)</span>
+        <span class="text-emerald-400 inline-flex items-center gap-1">+50 <span data-icon="dia" data-icon-size="w-3.5 h-3.5"></span> / day</span>
+      </div>
+
+      <label class="flex items-start gap-2 cursor-pointer text-neutral-200 pt-0.5">
+        <input type="checkbox" id="chk-photobattle" onchange="updateSettings()" class="mt-0.5 accent-sky-500" />
+        <div>
+          <span class="text-neutral-100">Mega PhotoBattle</span>
+          <span class="text-emerald-400 text-[11px] ml-1 inline-flex items-center gap-1">(+50 <span data-icon="dia" data-icon-size="w-3 h-3"></span>/day &amp; +1,400 <span data-icon="dia" data-icon-size="w-3 h-3"></span> on 1st of month)</span>
+        </div>
+      </label>
+
+      <label class="flex items-start gap-2 cursor-pointer text-neutral-200">
+        <input type="checkbox" id="chk-society" onchange="updateSettings()" class="mt-0.5 accent-sky-500" />
+        <div>
+          <span class="text-neutral-100">All Society (Guild) Activities</span>
+          <span class="text-emerald-400 text-[11px] ml-1">(Sun +50 Dia, Mon +200 Dia &amp; +2 Tickets)</span>
+          <div class="text-[10px] text-neutral-400">
+            Includes: Sun check-in (+50), Mon shop (+1 ticket), weekly task chest (+200, +1 ticket).
+          </div>
+        </div>
+      </label>
+
+      <label class="flex items-start gap-2 cursor-pointer text-neutral-200">
+        <input type="checkbox" id="chk-event-12m" onchange="updateSettings()" class="mt-0.5 accent-purple-500" />
+        <div>
+          <span class="text-neutral-100">Event 1.2M Points</span>
+          <span class="text-purple-300 text-[11px] ml-1">(+800 Dia on final day of each Main Event)</span>
+        </div>
+      </label>
+
+      <div class="space-y-1.5 pt-0.5 border-t border-[#3b3b3b]">
+        <label class="flex items-start gap-2 cursor-pointer text-neutral-200 pt-1">
+          <input type="checkbox" id="chk-tours" onchange="updateSettings()" class="mt-0.5 accent-cyan-500" />
+          <div>
+            <span class="text-neutral-100">Show Tour Events</span>
+            <span class="text-cyan-300 text-[11px] ml-1">(Mega Stream / World Tour — dates may shift ±2 days)</span>
+          </div>
+        </label>
+        <div class="flex items-center gap-2 pl-5 text-neutral-300">
+          <input type="number" id="set-tour-dia" oninput="updateSettings()"
+            class="w-14 bg-[#1e1e1e] border border-[#4a4a4a] rounded px-1.5 py-0.5 text-center text-white" />
+          <span class="text-[11px]">Dia from Tour Map missions <span class="text-neutral-400">(~600 min for Day 30, max 900)</span></span>
+        </div>
+      </div>
+
+      <label class="flex items-start gap-2 cursor-pointer text-neutral-200">
+        <input type="checkbox" id="chk-birthdays" onchange="updateSettings()" class="mt-0.5 accent-amber-500" />
+        <div>
+          <span class="text-neutral-100">Idol Birthdays</span>
+          <span class="text-amber-300 text-[11px] ml-1">(+350 Dia login bonus per idol)</span>
+        </div>
+      </label>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#404040]">
+        <div class="flex items-center gap-2">
+          <span class="text-neutral-400">Range:</span>
+          <select id="set-days-range" onchange="updateSettings()" class="bg-[#1e1e1e] border border-[#4a4a4a] rounded px-2 py-0.5 text-white">
+            <option value="90">90 days</option>
+            <option value="150">150 days</option>
+            <option value="270">270 days (to Sep 2027)</option>
+            <option value="365">365 days (1 year)</option>
+            <option value="570">570 days (to Jul 2028)</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="openIconsModal()" class="px-2 py-0.5 bg-[#404040] hover:bg-[#505050] rounded text-neutral-200">🎨 Icons</button>
+          <button onclick="exportBackup()" class="px-2 py-0.5 bg-[#404040] hover:bg-[#505050] rounded text-neutral-200">Export</button>
+          <label class="px-2 py-0.5 bg-[#404040] hover:bg-[#505050] rounded text-neutral-200 cursor-pointer">
+            Import <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+          <button onclick="openAddEventModal()" class="px-2.5 py-0.5 bg-sky-700 hover:bg-sky-600 rounded text-white">+ Custom</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tips -->
+    <!-- Tips & Exclusions -->
+    <div class="bg-[#303030] border border-[#424242] rounded p-3.5 text-xs space-y-2.5 shadow text-neutral-300">
+      <div class="text-neutral-200 flex items-center justify-between text-sm border-b border-[#404040] pb-1.5">
+        <span class="flex items-center gap-1.5 font-medium"><span>ℹ</span> Tips &amp; Rules</span>
+        <span class="text-[11px] text-sky-400">Ironclad Pulls Floor</span>
+      </div>
+
+      <ul class="list-disc pl-4 space-y-1 text-neutral-300 text-[11.5px]">
+        <li>Click any <span class="bg-[#3277b5] text-white px-1 py-0.2 rounded text-[10px]">pull count</span> bar or badge to log expenses, Event BP, or custom rewards.</li>
+        <li>Toggle <strong>Show Tour Events</strong> to plan around Tours (+800 points &amp; ~600 map missions).</li>
+        <li>Birthdays (+350 Dia) and 1.2M Main Event milestones (+800 Dia) are calculated automatically.</li>
+      </ul>
+
+      <div class="bg-[#242424] border border-[#3d3d3d] rounded p-2 text-[11px] space-y-1.5">
+        <div class="text-amber-300 font-medium">⚠️ Excluded from calculations (Guaranteed Safety Net):</div>
+        <ul class="list-disc pl-4 space-y-0.5 text-neutral-400">
+          <li><strong>Starry Live:</strong> Random gift box drops (RNG).</li>
+          <li><strong>Weekly Share:</strong> Reset bonus (+100 Dia / Mon).</li>
+          <li><strong>Card Purchase Bonus:</strong> Upfront +300 Paid Dia upon renewal.</li>
+          <li><strong>Weekend Shared Live:</strong> Friend co-op bonuses.</li>
+          <li><strong>Standard Login Calendar:</strong> 7-day streak and total milestone check-ins.</li>
+          <li><strong>Stories &amp; First Clears:</strong> High Score trophies and song Full Combos.</li>
+        </ul>
+        <div class="text-[10px] text-neutral-400 italic pt-1 border-t border-neutral-800">
+          * Event dates are approximate projections and may shift slightly. The calculator strictly tracks guaranteed baseline income so you always have reliable, ironclad numbers for your pity goals.
+        </div>
+
+        <!-- ВОТ ЭТА СТРОЧКА С ПОЧТОЙ: -->
+        <div class="text-[11px] text-neutral-300 pt-1.5 border-t border-neutral-700/60 flex items-center gap-1.5">
+          <span>✉️</span>
+          <span>Spotted an error or have questions? Email: <a href="mailto:твоя_почта@gmail.com" class="text-sky-400 hover:text-sky-300 underline">ffvvvcxd45@gmail.com</a></span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN TABLE (WIDTH 1300px, 3 EVENT COLUMNS) -->
+  <main class="w-[92%] max-w-[1300px] mx-auto mt-5 overflow-x-auto">
+    <table class="ak-table table-fixed w-full min-w-[1050px] border-collapse bg-[#262626] border border-[#3d3d3d] shadow-2xl text-left">
+      <thead class="bg-[#2e2e2e] text-neutral-300 text-xs">
+        <tr>
+          <th class="py-2 px-2 font-normal">
+            <div class="text-neutral-100 font-medium">Main Event</div>
+            <div class="text-[10px] text-neutral-400">Unit / Tour / Shuffle</div>
+          </th>
+          <th class="py-2 px-2 font-normal">
+            <div class="text-neutral-100 font-medium">Scout 1</div>
+            <div class="text-[10px] text-neutral-400">Feature / Cross</div>
+          </th>
+          <th class="py-2 px-2 font-normal">
+            <div class="text-neutral-100 font-medium">Scout 2</div>
+            <div class="text-[10px] text-neutral-400">Theme / Cross</div>
+          </th>
+          <th class="py-2 px-2 w-[92px] font-normal text-neutral-100">Day</th>
+          
+          <th class="py-2 px-2 w-[160px] font-normal">
+            <div class="text-neutral-100 font-medium">Pulls available</div>
+            <div class="text-[10px] text-neutral-400 flex items-center gap-1">
+              <span data-icon="ticket" data-icon-size="w-3 h-3"></span> + <span data-icon="dia" data-icon-size="w-3 h-3"></span> (350 Dia / pull)
+            </div>
+          </th>
+          
+          <th class="py-2 px-2 w-[130px] font-normal text-neutral-100">Notes</th>
+          <th class="py-2 px-1.5 text-center w-[74px] font-normal text-neutral-100">
+            <span class="inline-flex items-center justify-center gap-1"><span data-icon="dia" data-icon-size="w-3.5 h-3.5"></span> Dia</span>
+          </th>
+          <th class="py-2 px-1.5 text-center w-[68px] font-normal text-neutral-100">
+            <span class="inline-flex items-center justify-center gap-1"><span data-icon="ticket" data-icon-size="w-3.5 h-3.5"></span> Tickets</span>
+          </th>
+          <th class="py-2 px-1.5 text-center w-[68px] font-normal text-neutral-100">
+            <span class="inline-flex items-center justify-center gap-1"><span data-icon="paid" data-icon-size="w-3.5 h-3.5"></span> Paid</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody id="calendar-body"></tbody>
+    </table>
+  </main>
+
+  <!-- MODAL: ADJUST DAY -->
+  <div id="day-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#2c2c2c] border border-[#444] rounded-lg max-w-md w-full p-4 space-y-4 shadow-2xl text-xs">
+      <div class="flex items-center justify-between border-b border-[#3d3d3d] pb-2">
+        <h3 class="font-medium text-sm text-white" id="dm-title">Adjust Day</h3>
+        <button onclick="closeDayModal()" class="text-neutral-400 hover:text-white text-base">✕</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-neutral-400">Quick Event Presets (adds adjustment to this day):</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="quickAdjust('dia', -200, 'BP -200')" class="py-1.5 px-2 bg-[#383838] hover:bg-[#484848] rounded text-sky-300 border border-[#4c4c4c]">
+            Event BP (-200 Dia)
+          </button>
+          <button onclick="quickAdjust('dia', -600, 'BP -600')" class="py-1.5 px-2 bg-[#383838] hover:bg-[#484848] rounded text-sky-300 border border-[#4c4c4c]">
+            Event BP (-600 Dia)
+          </button>
+          <button onclick="quickAdjust('dia', -1000, 'BP -1000')" class="py-1.5 px-2 bg-[#383838] hover:bg-[#484848] rounded text-sky-300 border border-[#4c4c4c]">
+            Event BP (-1,000 Dia)
+          </button>
+          <button onclick="quickAdjust('dia', -7500, '5★ Event')" class="py-1.5 px-2 bg-[#383838] hover:bg-[#484848] rounded text-amber-300 border border-[#4c4c4c]">
+            Full 5★ Event (-7,500 Dia)
+          </button>
+        </div>
+      </div>
+
+      <div class="border-t border-[#3d3d3d] pt-2.5 space-y-2">
+        <div class="text-neutral-400">Custom Gain (+) or Spend (-) on this date:</div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="flex items-center gap-1 text-neutral-400 mb-0.5"><span data-icon="dia" data-icon-size="w-3 h-3"></span> Free Dia</label>
+            <input type="number" id="dm-dia" class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2 py-1 text-white" placeholder="-200" />
+          </div>
+          <div>
+            <label class="flex items-center gap-1 text-neutral-400 mb-0.5"><span data-icon="ticket" data-icon-size="w-3 h-3"></span> Tickets</label>
+            <input type="number" id="dm-tickets" class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2 py-1 text-white" placeholder="-10" />
+          </div>
+          <div>
+            <label class="flex items-center gap-1 text-neutral-400 mb-0.5"><span data-icon="paid" data-icon-size="w-3 h-3"></span> Paid Dia</label>
+            <input type="number" id="dm-paid" class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2 py-1 text-white" placeholder="450" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-neutral-400 mb-0.5">Note</label>
+          <input type="text" id="dm-note" class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2 py-1 text-white" placeholder="e.g. Mika grind / Story reward" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-[#3d3d3d]">
+        <button onclick="clearDayAdjustment()" class="px-2.5 py-1 bg-rose-900/50 hover:bg-rose-800 text-rose-200 rounded">
+          Reset Day
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeDayModal()" class="px-3 py-1 bg-[#3a3a3a] text-neutral-200 rounded">Cancel</button>
+          <button onclick="saveDayModal()" class="px-3.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD CUSTOM EVENT -->
+  <div id="ev-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#2c2c2c] border border-[#444] rounded-lg max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
+      <h3 class="font-medium text-sm text-white">Add Custom Event / Scout</h3>
+      <div>
+        <label class="block text-neutral-400 mb-0.5">Title</label>
+        <input type="text" id="ev-title" placeholder="e.g. Special Scout / Tour Event" class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2.5 py-1.5 text-white" />
+      </div>
+      <div>
+        <label class="block text-neutral-400 mb-0.5">Featured Details</label>
+        <input type="text" id="ev-char" placeholder="e.g. 5★ Card" class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2.5 py-1.5 text-white" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-neutral-400 mb-0.5">Column</label>
+          <select id="ev-cat" class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2 py-1.5 text-white">
+            <option value="main">Main Event (Col 1)</option>
+            <option value="scout1">Scout 1: Feature/Cross (Col 2)</option>
+            <option value="scout2">Scout 2: Theme/Cross (Col 3)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-neutral-400 mb-0.5">Color</label>
+          <select id="ev-color" class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2 py-1.5 text-white">
+            <option value="amber">Amber / Gold</option>
+            <option value="rose">Rose / Pink</option>
+            <option value="teal">Teal / Cyan</option>
+            <option value="purple">Purple / Violet</option>
+            <option value="emerald">Green / Emerald</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-neutral-400 mb-0.5">Start Date</label>
+          <input type="date" id="ev-start" class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2 py-1.5 text-white" />
+        </div>
+        <div>
+          <label class="block text-neutral-400 mb-0.5">End Date</label>
+          <input type="date" id="ev-end" class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2 py-1.5 text-white" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-neutral-400 mb-0.5">Banner Image URL (optional)</label>
+        <input type="text" id="ev-img" placeholder="https://..." class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2.5 py-1.5 text-white" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#3d3d3d]">
+        <button onclick="closeAddEventModal()" class="px-3 py-1 bg-[#3a3a3a] text-neutral-200 rounded">Cancel</button>
+        <button onclick="saveNewEvent()" class="px-3.5 py-1 bg-sky-600 text-white rounded">Add Event</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMAGE URL -->
+  <div id="img-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#2c2c2c] border border-[#444] rounded-lg max-w-sm w-full p-4 space-y-3 shadow-2xl text-xs">
+      <h3 class="font-medium text-sm text-white">Set Image URL</h3>
+      <p class="text-neutral-400">Paste any image link (transparent PNG works best for the header mascot; Fandom links are auto-proxied):</p>
+      <input type="text" id="img-url-input" placeholder="https://static.wikia.nocookie.net/..." class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2.5 py-1.5 text-white" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeImgModal()" class="px-3 py-1 bg-[#3a3a3a] text-neutral-200 rounded">Cancel</button>
+        <button onclick="saveEventImg()" class="px-3.5 py-1 bg-sky-600 text-white rounded">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SITE ICONS & MASCOT -->
+  <div id="icons-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#2c2c2c] border border-[#444] rounded-lg max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
+      <div class="flex items-center justify-between border-b border-[#3d3d3d] pb-2">
+        <h3 class="font-medium text-sm text-white">Customize Header &amp; Icons</h3>
+        <button onclick="closeIconsModal()" class="text-neutral-400 hover:text-white text-base">✕</button>
+      </div>
+      <p class="text-neutral-400 text-[11px]">Paste any image URL (leave blank to use default icons). Fandom links are auto-proxied.</p>
+      <div class="space-y-2">
+        <div>
+          <label class="block text-neutral-300 mb-0.5">Header Character PNG (Mascot)</label>
+          <input type="text" id="ic-mascot" placeholder="https://... (transparent PNG)" class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2.5 py-1 text-white" />
+        </div>
+        <div>
+          <label class="block text-neutral-300 mb-0.5">Free Dia Icon</label>
+          <input type="text" id="ic-dia" placeholder="https://..." class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2.5 py-1 text-white" />
+        </div>
+        <div>
+          <label class="block text-neutral-300 mb-0.5">Scout Ticket Icon</label>
+          <input type="text" id="ic-ticket" placeholder="https://..." class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2.5 py-1 text-white" />
+        </div>
+        <div>
+          <label class="block text-neutral-300 mb-0.5">Paid Dia Icon</label>
+          <input type="text" id="ic-paid" placeholder="https://..." class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2.5 py-1 text-white" />
+        </div>
+        <div>
+          <label class="block text-neutral-300 mb-0.5">Pass / Card Icon</label>
+          <input type="text" id="ic-card" placeholder="https://..." class="w-full bg-[#1c1c1c] border border-[#444] rounded px-2.5 py-1 text-white" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-[#3d3d3d]">
+        <button onclick="resetIconsModal()" class="px-2.5 py-1 bg-rose-900/50 hover:bg-rose-800 text-rose-200 rounded">Reset Default</button>
+        <div class="flex gap-2">
+          <button onclick="closeIconsModal()" class="px-3 py-1 bg-[#3a3a3a] text-neutral-200 rounded">Cancel</button>
+          <button onclick="saveIconsModal()" class="px-3.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-center text-xs text-neutral-500 mt-10">
+    Enstars!! Music Global Pulls Calculator • UI inspired by Arknights Pulls Calculator
+  </footer>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    // EMBEDDED SITE IMAGES (saved from your JSON)
+    const SITE_IMAGES = {
+      mascot: 'https://avatanplus.com/files/resources/original/574e7ed04cf2c1550a9f5dbb.png',
+      dia: 'https://static.wikia.nocookie.net/ensemble-stars/images/e/ea/Diamond.png/revision/latest/scale-to-width-down/50?cb=20231213053341',
+      ticket: 'https://static.wikia.nocookie.net/ensemble-stars/images/3/35/DIA_Scout_Ticket.png/revision/latest/scale-to-width-down/30?cb=20231002165952',
+      paid: 'https://static.wikia.nocookie.net/ensemble-stars/images/a/af/Paid_Diamond.png/revision/latest/scale-to-width-down/29?cb=20260508111158',
+      card: ''
+    };
+
+    const FALLBACK_SVGS = {
+      dia: `<svg viewBox="0 0 24 24" class="SIZE_CLASS" fill="none"><polygon points="12,2 21,9 12,22 3,9" fill="#38bdf8" stroke="#0284c7" stroke-width="1.3"/><polygon points="12,2 17,9 12,22 7,9" fill="#7dd3fc" opacity="0.75"/><polygon points="3,9 21,9 12,22" fill="#0ea5e9" opacity="0.45"/><line x1="3" y1="9" x2="21" y2="9" stroke="#e0f2fe" stroke-width="1"/></svg>`,
+      ticket: `<svg viewBox="0 0 24 24" class="SIZE_CLASS" fill="none"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 1 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 1 0 0-4V7z" fill="#ec4899" stroke="#be185d" stroke-width="1.3"/><line x1="8" y1="5.5" x2="8" y2="18.5" stroke="#fbcfe8" stroke-width="1" stroke-dasharray="2 1.5"/><polygon points="14.5,8.5 15.6,10.8 18,11.1 16.2,12.8 16.7,15.2 14.5,14 12.3,15.2 12.8,12.8 11,11.1 13.4,10.8" fill="#fef08a"/></svg>`,
+      paid: `<svg viewBox="0 0 24 24" class="SIZE_CLASS" fill="none"><polygon points="12,2 21,9 12,22 3,9" fill="#f59e0b" stroke="#b45309" stroke-width="1.3"/><polygon points="12,2 17,9 12,22 7,9" fill="#fde047" opacity="0.85"/><path d="M18.5 2l.7 1.8L21 4.5l-1.8.7-.7 1.8-.7-1.8L16 4.5l1.8-.7z" fill="#fef9c3"/></svg>`,
+      card: `<svg viewBox="0 0 24 24" class="SIZE_CLASS" fill="none"><rect x="2.5" y="5" width="19" height="14" rx="2.2" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.3"/><rect x="2.5" y="8" width="19" height="3" fill="#fbbf24"/><rect x="5" y="13.5" width="4" height="2.5" rx="0.5" fill="#fde047"/></svg>`
+    };
+
+    function normalizeImageUrl(url) {
+      if (!url) return '';
+      url = url.trim();
+      if (url.includes('static.wikia.nocookie.net') && !url.includes('images.weserv.nl')) {
+        const clean = url.split('/revision/')[0].replace(/^https?:\/\//, '');
+        return 'https://images.weserv.nl/?url=' + clean;
+      }
+      return url;
+    }
+
+    function getSiteIconUrl(key) {
+      const storageId = 'site_' + key;
+      const raw = state.customImages[storageId] !== undefined ? state.customImages[storageId] : SITE_IMAGES[key];
+      return normalizeImageUrl(raw);
+    }
+
+    function iconHtml(key, sizeClass = 'w-4 h-4') {
+      const url = getSiteIconUrl(key);
+      if (url) {
+        return `<img src="${escapeHtml(url)}" class="${sizeClass} inline-block object-contain align-middle shrink-0" onerror="this.style.display='none'" />`;
+      }
+      return (FALLBACK_SVGS[key] || '').replace('SIZE_CLASS', `${sizeClass} inline-block align-middle shrink-0`);
+    }
+
+    function renderSiteChrome() {
+      const mascotSlot = document.getElementById('header-mascot-slot');
+      const mascotUrl = getSiteIconUrl('mascot');
+      if (mascotUrl) {
+        mascotSlot.innerHTML = `
+          <img src="${escapeHtml(mascotUrl)}" alt="Mascot" class="h-20 w-auto max-w-[160px] object-contain object-bottom drop-shadow-md select-none" onerror="this.style.display='none'" />
+          <span class="opacity-0 group-hover:opacity-100 absolute top-0 right-0 bg-black/80 text-white text-[10px] px-1.5 py-0.5 rounded transition">🖼</span>
+        `;
+      } else {
+        mascotSlot.innerHTML = `
+          <div class="h-14 w-14 mb-1 rounded-full bg-[#1e1e1e] border border-dashed border-neutral-500 group-hover:border-sky-400 flex items-center justify-center text-xs text-neutral-300 transition">
+            🖼
+          </div>
+        `;
+      }
+
+      document.querySelectorAll('[data-icon]').forEach(el => {
+        const key = el.getAttribute('data-icon');
+        const size = el.getAttribute('data-icon-size') || 'w-4 h-4';
+        el.innerHTML = iconHtml(key, size);
+      });
+    }
+
+    // 57 GLOBAL IDOL BIRTHDAYS (AUTOMATICALLY LOOP EVERY YEAR)
+    const BIRTHDAYS = [
+      // Jan
+      { id: 'bd_hiiro', m: 1, d: 4, name: 'Hiiro Amagi', img: 'https://static.wikia.nocookie.net/ensemble-stars/images/2/22/Hiiro_Amagi_Circle.png' },
+      { id: 'bd_eichi', m: 1, d: 10, name: 'Eichi Tenshouin', img: '' },
+      { id: 'bd_tori', m: 1, d: 13, name: 'Tori Himemiya', img: '' },
+      { id: 'bd_ibuki', m: 1, d: 21, name: 'Ibuki Taki', img: '' },
+      { id: 'bd_kuro', m: 1, d: 26, name: 'Kuro Kiryu', img: '' },
+      // Feb
+      { id: 'bd_natsume', m: 2, d: 4, name: 'Natsume Sakasaki', img: '' },
+      { id: 'bd_kohaku', m: 2, d: 5, name: 'Kohaku Oukawa', img: '' },
+      { id: 'bd_wataru', m: 2, d: 21, name: 'Wataru Hibiki', img: '' },
+      { id: 'bd_akiomi', m: 2, d: 25, name: 'Akiomi Kunugi', img: '' },
+      // Mar
+      { id: 'bd_arashi', m: 3, d: 3, name: 'Arashi Narukami', img: '' },
+      { id: 'bd_hinata', m: 3, d: 5, name: 'Hinata Aoi', img: '' },
+      { id: 'bd_yuta', m: 3, d: 5, name: 'Yuta Aoi', img: '' },
+      { id: 'bd_mao', m: 3, d: 16, name: 'Mao Isara', img: '' },
+      { id: 'bd_tomoya', m: 3, d: 29, name: 'Tomoya Mashiro', img: '' },
+      // Apr
+      { id: 'bd_tsukasa', m: 4, d: 6, name: 'Tsukasa Suou', img: '' },
+      { id: 'bd_souma', m: 4, d: 20, name: 'Souma Kanzaki', img: '' },
+      { id: 'bd_nazuna', m: 4, d: 27, name: 'Nazuna Nito', img: '' },
+      { id: 'bd_makoto', m: 4, d: 30, name: 'Makoto Yuuki', img: '' },
+      // May
+      { id: 'bd_leo', m: 5, d: 5, name: 'Leo Tsukinaga', img: '' },
+      { id: 'bd_madara', m: 5, d: 16, name: 'Madara Mikejima', img: '' },
+      { id: 'bd_rinne', m: 5, d: 18, name: 'Rinne Amagi', img: '' },
+      { id: 'bd_raika', m: 5, d: 22, name: 'Raika', img: '' },
+      // Jun
+      { id: 'bd_kanna', m: 6, d: 1, name: 'Kanna', img: '' },
+      { id: 'bd_mayoi', m: 6, d: 6, name: 'Mayoi Ayase', img: '' },
+      { id: 'bd_shinobu', m: 6, d: 9, name: 'Shinobu Sengoku', img: '' },
+      { id: 'bd_tetora', m: 6, d: 15, name: 'Tetora Nagumo', img: '' },
+      { id: 'bd_subaru', m: 6, d: 22, name: 'Subaru Akehoshi', img: '' },
+      // Jul
+      { id: 'bd_sora', m: 7, d: 1, name: 'Sora Harukawa', img: '' },
+      { id: 'bd_himeru', m: 7, d: 7, name: 'HiMERU', img: '' },
+      { id: 'bd_hajime', m: 7, d: 15, name: 'Hajime Shino', img: '' },
+      { id: 'bd_koga', m: 7, d: 18, name: 'Koga Ogami', img: '' },
+      { id: 'bd_hiyori', m: 7, d: 24, name: 'Hiyori Tomoe', img: '' },
+      // Aug
+      { id: 'bd_tsumugi', m: 8, d: 7, name: 'Tsumugi Aoba', img: '' },
+      { id: 'bd_jun', m: 8, d: 16, name: 'Jun Sazanami', img: '' },
+      { id: 'bd_adonis', m: 8, d: 29, name: 'Adonis Otogari', img: '' },
+      { id: 'bd_midori', m: 8, d: 29, name: 'Midori Takamine', img: '' },
+      { id: 'bd_kanata', m: 8, d: 30, name: 'Kanata Shinkai', img: '' },
+      // Sep
+      { id: 'bd_nice', m: 9, d: 3, name: 'Nice Arneb Thunder', img: '' },
+      { id: 'bd_keito', m: 9, d: 6, name: 'Keito Hasumi', img: '' },
+      { id: 'bd_mitsuru', m: 9, d: 7, name: 'Mitsuru Tenma', img: '' },
+      { id: 'bd_esu', m: 9, d: 12, name: 'Esu', img: '' },
+      { id: 'bd_chiaki', m: 9, d: 18, name: 'Chiaki Morisawa', img: '' },
+      { id: 'bd_ritsu', m: 9, d: 22, name: 'Ritsu Sakuma', img: '' },
+      // Oct
+      { id: 'bd_niki', m: 10, d: 5, name: 'Niki Shiina', img: '' },
+      { id: 'bd_yuzuru', m: 10, d: 18, name: 'Yuzuru Fushimi', img: '' },
+      { id: 'bd_nagisa', m: 10, d: 27, name: 'Nagisa Ran', img: '' },
+      { id: 'bd_shu', m: 10, d: 30, name: 'Shu Itsuki', img: '' },
+      // Nov
+      { id: 'bd_izumi', m: 11, d: 2, name: 'Izumi Sena', img: '' },
+      { id: 'bd_rei', m: 11, d: 2, name: 'Rei Sakuma', img: '' },
+      { id: 'bd_kaoru', m: 11, d: 3, name: 'Kaoru Hakaze', img: '' },
+      { id: 'bd_ibara', m: 11, d: 14, name: 'Ibara Saegusa', img: '' },
+      { id: 'bd_aira', m: 11, d: 27, name: 'Aira Shiratori', img: '' },
+      // Dec
+      { id: 'bd_yume', m: 12, d: 2, name: 'Yume', img: '' },
+      { id: 'bd_jin', m: 12, d: 11, name: 'Jin Sagami', img: '' },
+      { id: 'bd_hokuto', m: 12, d: 17, name: 'Hokuto Hidaka', img: 'https://static.wikia.nocookie.net/ensemble-stars/images/3/30/Hokuto_Hidaka_Circle.png' },
+      { id: 'bd_mika', m: 12, d: 26, name: 'Mika Kagehira', img: 'https://static.wikia.nocookie.net/ensemble-stars/images/a/a1/Mika_Kagehira_Circle.png' },
+      { id: 'bd_tatsumi', m: 12, d: 28, name: 'Tatsumi Kazehaya', img: 'https://static.wikia.nocookie.net/ensemble-stars/images/4/4a/Tatsumi_Kazehaya_Circle.png' }
+    ];
+
+    // MAIN EVENTS, SCOUT 1 & SCOUT 2 (DEC 2026 -> JUN 2028)
+    const DEFAULT_EVENTS = [
+      // ==========================================
+      // 1. MAIN EVENTS (Unit / Tour / Shuffle)
+      // ==========================================
+      {
+        id: 'ev_mika_dec26', category: 'main',
+        title: 'Into Space, Among the Stars', char: 'Mika Kagehira 5★ (Valkyrie)',
+        start: '2026-12-05', end: '2026-12-13', color: 'amber',
+        image: 'https://images.weserv.nl/?url=static.wikia.nocookie.net/ensemble-stars/images/2/26/Evolve%21_Into_Space%2C_Among_the_Stars_Banner.png'
+      },
+      {
+        id: 'ev_knights_dec26', category: 'main',
+        title: 'Trials of Love: Love Collector', char: 'Arashi Narukami 5★ (Knights)',
+        start: '2026-12-19', end: '2026-12-27', color: 'rose',
+        image: 'https://static.wikia.nocookie.net/ensemble-stars/images/4/4c/Trials_of_Love%E2%97%86A_Love_Collector_Dancing_with_a_Step_Banner.png/revision/latest/scale-to-width-down/400?cb=20250202073348'
+      },
+      {
+        id: 'ev_switch_jan27', category: 'main',
+        title: 'Fulfillment ＊ Twice-Made Wish', char: 'Tsumugi Aoba 5★ (Switch)',
+        start: '2027-01-02', end: '2027-01-10', color: 'emerald',
+        image: 'https://static.wikia.nocookie.net/ensemble-stars/images/3/39/Fulfillment＊A_Twice-Made_Wish_Banner.png/revision/latest/scale-to-width-down/400?cb=20250306182748'
+      },
+      {
+        id: 'ev_shuffle_feb27', category: 'main',
+        title: 'SHUFFLE × Banquet of Fallen Angels', char: 'Shinobu 5★ / Tsukasa 5★ (Ha/Lo)',
+        start: '2027-01-16', end: '2027-01-24', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/2/23/Chapter_campaign_rectangle1_22000120.png/230px-Chapter_campaign_rectangle1_22000120.png'
+      },
+      {
+        id: 'ev_eden_mar27', category: 'main',
+        title: 'Slither ◇ Ouroboros', char: 'Ibara Saegusa 5★ (Eden)',
+        start: '2027-01-30', end: '2027-02-07', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/d/d0/Chapter_campaign_rectangle1_22000121.png/230px-Chapter_campaign_rectangle1_22000121.png'
+      },
+      {
+        id: 'ev_tour_meta_apr27', category: 'main',
+        title: 'Mega Stream: PREQUEL Metamorphose', char: 'Tori 5★ / Rei 5★ (Tour)',
+        start: '2027-02-13', end: '2027-02-21', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/c/cc/Chapter_campaign_rectangle1_21000024.png/230px-Chapter_campaign_rectangle1_21000024.png'
+      },
+      {
+        id: 'ev_thanx_trickstar_27', category: 'main',
+        title: 'ThanX ☆ HAPPY ANNIVERSARY', char: 'Hokuto Hidaka 5★ (Trickstar)',
+        start: '2027-02-27', end: '2027-03-07', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/8/84/Chapter_campaign_rectangle1_22000123.png/230px-Chapter_campaign_rectangle1_22000123.png'
+      },
+      {
+        id: 'ev_tour_sailing_27', category: 'main',
+        title: 'Mega Stream 1: Sailing Ceremony', char: 'Subaru 5★ / Esu 5★ (Tour)',
+        start: '2027-03-13', end: '2027-03-21', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/2/23/Chapter_campaign_rectangle1_21000025.png/230px-Chapter_campaign_rectangle1_21000025.png'
+      },
+      {
+        id: 'ev_thanx_switch_27', category: 'main',
+        title: 'ThanX ＊ World Switching', char: 'Natsume Sakasaki 5★ (Switch)',
+        start: '2027-03-27', end: '2027-04-04', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/2/25/Chapter_campaign_rectangle1_22000125.png/230px-Chapter_campaign_rectangle1_22000125.png'
+      },
+      {
+        id: 'ev_thanx_crazyb_27', category: 'main',
+        title: 'ThanX! Best Pairing', char: 'Niki Shiina 5★ (Crazy:B)',
+        start: '2027-04-10', end: '2027-04-18', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/0/0f/Chapter_campaign_rectangle1_22000126.png/230px-Chapter_campaign_rectangle1_22000126.png'
+      },
+      {
+        id: 'ev_thanx_2wink_27', category: 'main',
+        title: 'ThanX ☆ Wink Wink', char: 'Yuta Aoi 5★ (2wink)',
+        start: '2027-04-24', end: '2027-05-02', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/c/c2/Chapter_campaign_rectangle1_22000127.png/230px-Chapter_campaign_rectangle1_22000127.png'
+      },
+      {
+        id: 'ev_thanx_undead_27', category: 'main',
+        title: 'ThanX! Velvet Ship', char: 'Kaoru Hakaze 5★ (UNDEAD)',
+        start: '2027-05-08', end: '2027-05-16', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/3/3b/Chapter_campaign_rectangle1_22000128.png/230px-Chapter_campaign_rectangle1_22000128.png'
+      },
+      {
+        id: 'ev_shuf_natsukoi_27', category: 'main',
+        title: 'SHUFFLE × Natsukoi Yurete', char: 'Kanata Shinkai 5★ (Ruri Matsuri)',
+        start: '2027-05-22', end: '2027-05-30', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/9/97/Chapter_campaign_rectangle1_22000129.png/230px-Chapter_campaign_rectangle1_22000129.png'
+      },
+      {
+        id: 'ev_tour_athletic_27', category: 'main',
+        title: 'Mega Stream 2: Athletic Atmos', char: 'Tour Event 5★',
+        start: '2027-06-05', end: '2027-06-13', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/9/95/Chapter_campaign_rectangle1_21000026.png/230px-Chapter_campaign_rectangle1_21000026.png'
+      },
+      {
+        id: 'ev_thanx_rabits_27', category: 'main',
+        title: 'ThanX! RaRaRa＊Station!', char: 'Tomoya Mashiro 5★ (Ra*bits)',
+        start: '2027-06-19', end: '2027-06-27', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/d/db/Chapter_campaign_rectangle1_22000131.png/230px-Chapter_campaign_rectangle1_22000131.png'
+      },
+      {
+        id: 'ev_thanx_s4p_27', category: 'main',
+        title: 'ThanX ♥ Magical Unicorn', char: 'Kanna 5★ (Special for Princess!)',
+        start: '2027-07-03', end: '2027-07-11', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/7/70/Chapter_campaign_rectangle1_22000132.png/230px-Chapter_campaign_rectangle1_22000132.png'
+      },
+      {
+        id: 'ev_thanx_akatsuki_27', category: 'main',
+        title: 'ThanX ◇ Battalion Butterfly', char: 'Akatsuki 5★ (in WILDLAND)',
+        start: '2027-07-17', end: '2027-07-25', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/46/Chapter_campaign_rectangle1_22000133.png/230px-Chapter_campaign_rectangle1_22000133.png'
+      },
+      {
+        id: 'ev_tour_inferno_27', category: 'main',
+        title: 'Mega Stream 3: Inferno Influence', char: 'Tour Event 5★',
+        start: '2027-07-31', end: '2027-08-08', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/e/e0/Chapter_campaign_rectangle1_21000027.png/230px-Chapter_campaign_rectangle1_21000027.png'
+      },
+      {
+        id: 'ev_thanx_eden_27', category: 'main',
+        title: 'ThanX ＊ Vérité', char: 'Hiyori Tomoe 5★ (Eden)',
+        start: '2027-08-14', end: '2027-08-22', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/3/36/Chapter_campaign_rectangle1_22000135.png/230px-Chapter_campaign_rectangle1_22000135.png'
+      },
+      {
+        id: 'ev_shuf_kumakuma_27', category: 'main',
+        title: 'SHUFFLE × KumaKuma Rescue!', char: 'Nazuna Nito 5★',
+        start: '2027-08-28', end: '2027-09-05', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/8/8d/Chapter_campaign_rectangle1_22000136.png/230px-Chapter_campaign_rectangle1_22000136.png'
+      },
+      {
+        id: 'ev_thanx_ryusei_27', category: 'main',
+        title: 'ThanX ☆ OVERFLOW!', char: 'Chiaki Morisawa 5★ (Ryuseitai)',
+        start: '2027-09-11', end: '2027-09-19', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/7/7f/Chapter_campaign_rectangle1_22000137.png/230px-Chapter_campaign_rectangle1_22000137.png'
+      },
+      {
+        id: 'ev_thanx_valkyrie_27', category: 'main',
+        title: 'ThanX ◇ Rewinds', char: 'Shu 5★ (Valkirye)',
+        start: '2027-09-25', end: '2027-10-03', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/f/fb/Chapter_campaign_rectangle1_22000138.png/230px-Chapter_campaign_rectangle1_22000138.png'
+      },
+      {
+        id: 'ev_tour_dynamic_27', category: 'main',
+        title: 'Mega Stream 4: Dynamic Diamond', char: 'Tour Event 5★',
+        start: '2027-10-09', end: '2027-10-17', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/2/28/Chapter_campaign_rectangle1_21000028.png/230px-Chapter_campaign_rectangle1_21000028.png'
+      },
+      {
+        id: 'ev_thanx_musica_27', category: 'main',
+        title: 'ThanX ♪ Sora no Musica', char: 'Yuzuru Fushimi 5★ (fine)',
+        start: '2027-10-23', end: '2027-10-31', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/b/b6/Chapter_campaign_rectangle1_22000140.png/230px-Chapter_campaign_rectangle1_22000140.png'
+      },
+      {
+        id: 'ev_thanx_alkaloid_27', category: 'main',
+        title: 'ThanX ＊ Kakishirusu Kotonoha', char: 'Mayoi Ayase 5★ (ALKALOID)',
+        start: '2027-11-06', end: '2027-11-14', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/40/Chapter_campaign_rectangle1_22000141.png/230px-Chapter_campaign_rectangle1_22000141.png'
+      },
+      {
+        id: 'ev_tour_megasphere_27', category: 'main',
+        title: 'Mega Stream LAST: Mainstream Megasphere', char: 'Hokuto 5★ / Rinne 5★ (Tour)',
+        start: '2027-11-20', end: '2027-11-28', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/4a/Chapter_campaign_rectangle1_21000029.png/230px-Chapter_campaign_rectangle1_21000029.png'
+      },
+      {
+        id: 'ev_thanx_mam_27', category: 'main',
+        title: 'ThanX ☆ Meguri Meguru Orbit', char: 'Madara Mikejima 5★ (MaM)',
+        start: '2027-12-04', end: '2027-12-12', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/4d/Chapter_campaign_rectangle1_22000143.png/230px-Chapter_campaign_rectangle1_22000143.png'
+      },
+      {
+        id: 'ev_mdu_debut_27', category: 'main',
+        title: 'Chewing ◇ BUBBLE GUM DANCE', char: 'MELLOW DEAR US 5★',
+        start: '2027-12-18', end: '2027-12-26', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/a/ab/Chapter_campaign_rectangle1_22000144.png/230px-Chapter_campaign_rectangle1_22000144.png'
+      },
+      {
+        id: 'ev_thanx_knights_28', category: 'main',
+        title: 'ThanX ◇ MASQUERADE NIGHT', char: 'Tsukasa Suou 5★ (Knights)',
+        start: '2028-01-01', end: '2028-01-09', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/c/c1/Chapter_campaign_rectangle1_22000145.png/230px-Chapter_campaign_rectangle1_22000145.png'
+      },
+      {
+        id: 'ev_tour_ex_28', category: 'main',
+        title: 'Mega Stream EX: ONLY YOUR STARS!', char: 'Subaru 5★ / Hiiro 5★ (Tour)',
+        start: '2028-01-15', end: '2028-01-23', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/6/68/Chapter_campaign_rectangle1_21000030.png/230px-Chapter_campaign_rectangle1_21000030.png'
+      },
+      {
+        id: 'ev_wt_area01_28', category: 'main',
+        title: 'World Tour AREA01: Akatsuki VS Crazy:B', char: 'Ibuki 5★ (Tour)',
+        start: '2028-01-29', end: '2028-02-06', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/7/7f/Chapter_campaign_rectangle1_21000031.png/230px-Chapter_campaign_rectangle1_21000031.png'
+      },
+      {
+        id: 'ev_lure_ruler_28', category: 'main',
+        title: 'Tousui ◇ Lure×Ruler in WILDLAND', char: 'Wataru 5★ (S4P)',
+        start: '2028-02-12', end: '2028-02-20', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/6/6e/Chapter_campaign_rectangle1_22000148.png/230px-Chapter_campaign_rectangle1_22000148.png'
+      },
+      {
+        id: 'ev_wt_area02_28', category: 'main',
+        title: 'World Tour AREA02: Knights VS Trickstar', char: 'Leo 5★ / Makoto 5★ (Tour)',
+        start: '2028-02-26', end: '2028-03-05', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/5/5e/Chapter_campaign_rectangle1_21000032.png/230px-Chapter_campaign_rectangle1_21000032.png'
+      },
+      {
+        id: 'ev_golden_dream_28', category: 'main',
+        title: 'Shiren! Golden Dream', char: 'Jun Sazanami 5★ (Eden)',
+        start: '2028-03-11', end: '2028-03-19', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/5/58/Chapter_campaign_rectangle1_22000150.png/230px-Chapter_campaign_rectangle1_22000150.png'
+      },
+      {
+        id: 'ev_wt_area03_28', category: 'main',
+        title: 'World Tour AREA03: S4P VS Ra*bits', char: 'Hajime 5★ / Kanna 5★ (Tour)',
+        start: '2028-03-25', end: '2028-04-02', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/5/5d/Chapter_campaign_rectangle1_21000033.png/230px-Chapter_campaign_rectangle1_21000033.png'
+      },
+      {
+        id: 'ev_whirlpool_28', category: 'main',
+        title: 'Tobikomu Whirlpool', char: 'Hinata Aoi 5★ (2wink)',
+        start: '2028-04-08', end: '2028-04-16', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/7/75/Chapter_campaign_rectangle1_22000152.png/230px-Chapter_campaign_rectangle1_22000152.png'
+      },
+      {
+        id: 'ev_wt_area04_28', category: 'main',
+        title: 'World Tour AREA04: MDU VS Valkyrie', char: 'Mika 5★ / Chitose 5★ (Tour)',
+        start: '2028-04-22', end: '2028-04-30', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/2/2f/Chapter_campaign_rectangle1_21000034.png/230px-Chapter_campaign_rectangle1_21000034.png'
+      },
+      {
+        id: 'ev_coolside_28', category: 'main',
+        title: 'Coolside ▽ Naked', char: 'Shinobu Sengoku 5★ (Ryuseitai)',
+        start: '2028-05-06', end: '2028-05-14', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/9/9e/Chapter_campaign_rectangle1_22000154.png/230px-Chapter_campaign_rectangle1_22000154.png'
+      },
+      {
+        id: 'ev_wt_area05_28', category: 'main',
+        title: 'World Tour AREA05: ALKALOID VS Switch', char: 'Aira 5★ / Tsumugi 5★ (Tour)',
+        start: '2028-05-20', end: '2028-05-28', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/c/c3/Chapter_campaign_rectangle1_21000035.png/230px-Chapter_campaign_rectangle1_21000035.png'
+      },
+      {
+        id: 'ev_rambling_28', category: 'main',
+        title: 'Chinkon ◇ Rambling', char: 'Izumi Sena 5★ (Knights)',
+        start: '2028-06-03', end: '2028-06-11', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/e/e0/Chapter_campaign_rectangle1_22000156.png/230px-Chapter_campaign_rectangle1_22000156.png'
+      },
+      {
+        id: 'ev_wt_area06_28', category: 'main',
+        title: 'World Tour AREA06: MaM VS fine', char: 'Madara 5★ / Eichi 5★ (Tour)',
+        start: '2028-06-17', end: '2028-06-25', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/f/fc/Chapter_campaign_rectangle1_21000036.png/230px-Chapter_campaign_rectangle1_21000036.png'
+      },
+
+      // ==========================================
+      // 2. SCOUT 1 (Feature / Cross Col 1)
+      // ==========================================
+      {
+        id: 'sc1_keibo_enjoy_26', category: 'scout1',
+        title: 'Cross: Keibo no Hana (Enjoy)', char: 'Mayoi Ayase 5★',
+        start: '2026-11-30', end: '2026-12-14', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/b/bd/Gacha_banner_rectangle1_537.png/230px-Gacha_banner_rectangle1_537.png'
+      },
+      {
+        id: 'sc1_devoted_raika_26', category: 'scout1',
+        title: 'Cross: devoted to you (IDEAL)', char: 'Koga Ogami 5★',
+        start: '2026-12-14', end: '2026-12-28', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/7/7b/Gacha_banner_rectangle1_539.png/230px-Gacha_banner_rectangle1_539.png'
+      },
+      {
+        id: 'sc1_fs_raika_26', category: 'scout1',
+        title: 'Feature Scout: Raika', char: 'Raika 5★',
+        start: '2026-12-14', end: '2026-12-28', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/4c/Gacha_banner_rectangle1_541.png/230px-Gacha_banner_rectangle1_541.png'
+      },
+      {
+        id: 'sc1_talk_yolo_26', category: 'scout1',
+        title: 'Cross: talk to me (YOLO)', char: 'Kohaku Oukawa 5★',
+        start: '2026-12-28', end: '2027-01-11', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/e/e0/Gacha_banner_rectangle1_543.png/230px-Gacha_banner_rectangle1_543.png'
+      },
+      {
+        id: 'sc1_fs_kanna_27', category: 'scout1',
+        title: 'Feature Scout: Kanna', char: 'Kanna 5★',
+        start: '2027-01-11', end: '2027-01-25', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/5/5c/Gacha_banner_rectangle1_545.png/230px-Gacha_banner_rectangle1_545.png'
+      },
+      {
+        id: 'sc1_unsafe_maillard_27', category: 'scout1',
+        title: 'Cross: UNsafe (Maillard)', char: 'Niki Shiina 5★',
+        start: '2027-01-25', end: '2027-02-08', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/a/a5/Gacha_banner_rectangle1_547.png/230px-Gacha_banner_rectangle1_547.png'
+      },
+      {
+        id: 'sc1_ace_yakki_27', category: 'scout1',
+        title: 'Cross: Almighty ACE (Yakki)', char: 'Makoto Yuuki 5★',
+        start: '2027-02-08', end: '2027-02-22', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/1/18/Gacha_banner_rectangle1_549.png/230px-Gacha_banner_rectangle1_549.png'
+      },
+      {
+        id: 'sc1_ambiv_inspired_27', category: 'scout1',
+        title: 'Cross: Ambivalence (inspired)', char: 'HiMERU 5★',
+        start: '2027-02-22', end: '2027-03-08', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/3/3c/Gacha_banner_rectangle1_551.png/230px-Gacha_banner_rectangle1_551.png'
+      },
+      {
+        id: 'sc1_yau_chiyuu_27', category: 'scout1',
+        title: 'Cross: Yau Crisis (Chiyuu)', char: 'Hinata Aoi 5★',
+        start: '2027-03-08', end: '2027-03-22', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/c/ca/Gacha_banner_rectangle1_553.png/230px-Gacha_banner_rectangle1_553.png'
+      },
+      {
+        id: 'sc1_bullet_27', category: 'scout1',
+        title: 'Cross: Kouya no Okite (Bullet)', char: 'Wataru 5★',
+        start: '2027-03-22', end: '2027-04-05', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/0/0b/Gacha_banner_rectangle1_555.png/230px-Gacha_banner_rectangle1_555.png'
+      },
+      {
+        id: 'sc1_sigel_27', category: 'scout1',
+        title: 'Cross: Modulation (SIGEL)', char: 'Tsumugi Aoba 5★',
+        start: '2027-04-05', end: '2027-04-19', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/2/27/Gacha_banner_rectangle1_557.png/230px-Gacha_banner_rectangle1_557.png'
+      },
+      {
+        id: 'sc1_discovery_27', category: 'scout1',
+        title: 'Cross: Solidarity (discovery)', char: 'Mitsuru Tenma 5★',
+        start: '2027-04-19', end: '2027-05-03', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/b/bc/Gacha_banner_rectangle1_559.png/230px-Gacha_banner_rectangle1_559.png'
+      },
+      {
+        id: 'sc1_pursuit_27', category: 'scout1',
+        title: 'Cross: Solidarity (pursuit)', char: 'Mao Isara 5★',
+        start: '2027-05-03', end: '2027-05-17', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/1/1c/Gacha_banner_rectangle1_561.png/230px-Gacha_banner_rectangle1_561.png'
+      },
+      {
+        id: 'sc1_fs_ibuki_27', category: 'scout1',
+        title: 'Feature Scout: Ibuki', char: 'Ibuki Taki 5★',
+        start: '2027-05-17', end: '2027-05-31', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/9/9e/Gacha_banner_rectangle1_563.png/230px-Gacha_banner_rectangle1_563.png'
+      },
+      {
+        id: 'sc1_bmu_koga_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Koga', char: 'Koga Ogami 5★',
+        start: '2027-05-31', end: '2027-06-14', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/6/69/Gacha_banner_rectangle1_565.png/230px-Gacha_banner_rectangle1_565.png'
+      },
+      {
+        id: 'sc1_bmu_yuzuru_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Yuzuru', char: 'Yuzuru Fushimi 5★',
+        start: '2027-06-14', end: '2027-06-28', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/c/cc/Gacha_banner_rectangle1_567.png/230px-Gacha_banner_rectangle1_567.png'
+      },
+      {
+        id: 'sc1_bmu_kohaku_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Kohaku', char: 'Kohaku Oukawa 5★',
+        start: '2027-06-28', end: '2027-07-12', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/a/ad/Gacha_banner_rectangle1_569.png/230px-Gacha_banner_rectangle1_569.png'
+      },
+      {
+        id: 'sc1_bmu_shinobu_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Shinobu', char: 'Shinobu Sengoku 5★',
+        start: '2027-07-12', end: '2027-07-26', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/4c/Gacha_banner_rectangle1_571.png/230px-Gacha_banner_rectangle1_571.png'
+      },
+      {
+        id: 'sc1_bmu_sora_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Sora', char: 'Sora Harukawa 5★',
+        start: '2027-07-26', end: '2027-08-09', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/8/88/Gacha_banner_rectangle1_573.png/230px-Gacha_banner_rectangle1_573.png'
+      },
+      {
+        id: 'sc1_bmu_mao_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Mao', char: 'Mao Isara 5★',
+        start: '2027-08-09', end: '2027-08-23', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/8/81/Gacha_banner_rectangle1_575.png/230px-Gacha_banner_rectangle1_575.png'
+      },
+      {
+        id: 'sc1_bmu_adonis_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Adonis', char: 'Adonis Otogari 5★',
+        start: '2027-08-23', end: '2027-09-06', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/3/37/Gacha_banner_rectangle1_577.png/230px-Gacha_banner_rectangle1_577.png'
+      },
+      {
+        id: 'sc1_bmu_yuta_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Yuta', char: 'Yuta Aoi 5★',
+        start: '2027-09-06', end: '2027-09-20', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/5/5a/Gacha_banner_rectangle1_579.png/230px-Gacha_banner_rectangle1_579.png'
+      },
+      {
+        id: 'sc1_bmu_tatsumi_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Tatsumi', char: 'Tatsumi Kazehaya 5★',
+        start: '2027-09-20', end: '2027-10-04', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/2/29/Gacha_banner_rectangle1_581.png/230px-Gacha_banner_rectangle1_581.png'
+      },
+      {
+        id: 'sc1_bmu_rei_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Rei', char: 'Rei Sakuma 5★',
+        start: '2027-10-04', end: '2027-10-18', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/1/1a/Gacha_banner_rectangle1_583.png/230px-Gacha_banner_rectangle1_583.png'
+      },
+      {
+        id: 'sc1_bmu_kanata_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Kanata', char: 'Kanata Shinkai 5★',
+        start: '2027-10-18', end: '2027-11-01', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/0/02/Gacha_banner_rectangle1_585.png/230px-Gacha_banner_rectangle1_585.png'
+      },
+      {
+        id: 'sc1_bmu_hiyori1_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Hiyori', char: 'Hiyori Tomoe 5★',
+        start: '2027-11-01', end: '2027-11-15', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/42/Gacha_banner_rectangle1_587.png/230px-Gacha_banner_rectangle1_587.png'
+      },
+      {
+        id: 'sc1_bmu_hiyori2_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Hiyori (Slot 2)', char: 'Hiyori Tomoe 5★',
+        start: '2027-11-15', end: '2027-11-29', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/42/Gacha_banner_rectangle1_587.png/230px-Gacha_banner_rectangle1_587.png'
+      },
+      {
+        id: 'sc1_bmu_yume_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Yume', char: 'Yume 5★',
+        start: '2027-11-29', end: '2027-12-13', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/f/f8/Gacha_banner_rectangle1_589.png/230px-Gacha_banner_rectangle1_589.png'
+      },
+      {
+        id: 'sc1_mdu_pickup_27', category: 'scout1',
+        title: 'MELLOW DEAR US Pickup Scout', char: 'MELLOW DEAR US 5★',
+        start: '2027-12-13', end: '2027-12-27', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/b/b1/Gacha_banner_rectangle1_101413.png/230px-Gacha_banner_rectangle1_101413.png'
+      },
+      {
+        id: 'sc1_bmu_niki1_27', category: 'scout1',
+        title: 'Bright me up!! Stage: Niki', char: 'Niki Shiina 5★',
+        start: '2027-12-27', end: '2028-01-10', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/3/3c/Gacha_banner_rectangle1_591.png/230px-Gacha_banner_rectangle1_591.png'
+      },
+      {
+        id: 'sc1_bmu_niki2_28', category: 'scout1',
+        title: 'Bright me up!! Stage: Niki (Slot 2)', char: 'Niki Shiina 5★',
+        start: '2028-01-10', end: '2028-01-24', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/3/3c/Gacha_banner_rectangle1_591.png/230px-Gacha_banner_rectangle1_591.png'
+      },
+      {
+        id: 'sc1_bmu_raika_28', category: 'scout1',
+        title: 'Bright me up!! Stage: Raika', char: 'Raika 5★',
+        start: '2028-01-24', end: '2028-02-07', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/9/97/Gacha_banner_rectangle1_593.png/230px-Gacha_banner_rectangle1_593.png'
+      },
+      {
+        id: 'sc1_bmu_mitsuru_28', category: 'scout1',
+        title: 'Bright me up!! Stage: Mitsuru', char: 'Mitsuru Tenma 5★',
+        start: '2028-02-07', end: '2028-02-21', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/3/3b/Gacha_banner_rectangle1_595.png/230px-Gacha_banner_rectangle1_595.png'
+      },
+      {
+        id: 'sc1_bmu_souma_28', category: 'scout1',
+        title: 'Bright me up!! Stage: Souma', char: 'Souma Kanzaki 5★',
+        start: '2028-02-21', end: '2028-03-06', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/7/77/Gacha_banner_rectangle1_597.png/230px-Gacha_banner_rectangle1_597.png'
+      },
+      {
+        id: 'sc1_bmu_tsumugi_28', category: 'scout1',
+        title: 'Bright me up!! Stage: Tsumugi', char: 'Tsumugi Aoba 5★',
+        start: '2028-03-06', end: '2028-03-20', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/3/32/Gacha_banner_rectangle1_599.png/230px-Gacha_banner_rectangle1_599.png'
+      },
+      {
+        id: 'sc1_bmu_shu_28', category: 'scout1',
+        title: 'Bright me up!! Stage: Shu', char: 'Shu Itsuki 5★',
+        start: '2028-03-20', end: '2028-04-03', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/47/Gacha_banner_rectangle1_601.png/230px-Gacha_banner_rectangle1_601.png'
+      },
+      {
+        id: 'sc1_bmu_aira_28', category: 'scout1',
+        title: 'Bright me up!! Stage: Aira', char: 'Aira Shiratori 5★',
+        start: '2028-04-03', end: '2028-04-17', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/8/87/Gacha_banner_rectangle1_603.png/230px-Gacha_banner_rectangle1_603.png'
+      },
+      {
+        id: 'sc1_bmu_keito_28', category: 'scout1',
+        title: 'Bright me up!! Stage: Keito', char: 'Keito Hasumi 5★',
+        start: '2028-04-17', end: '2028-05-01', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/e/e3/Gacha_banner_rectangle1_605.png/230px-Gacha_banner_rectangle1_605.png'
+      },
+      {
+        id: 'sc1_bmu_ritsu_28', category: 'scout1',
+        title: 'Bright me up!! Stage: Ritsu', char: 'Ritsu Sakuma 5★',
+        start: '2028-05-01', end: '2028-05-15', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/1/19/Gacha_banner_rectangle1_607.png/230px-Gacha_banner_rectangle1_607.png'
+      },
+      {
+        id: 'sc1_bmu_madara_28', category: 'scout1',
+        title: 'Bright me up!! Stage: Madara', char: 'Madara Mikejima 5★',
+        start: '2028-05-15', end: '2028-05-29', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/f/fb/Gacha_banner_rectangle1_609.png/230px-Gacha_banner_rectangle1_609.png'
+      },
+      {
+        id: 'sc1_bmu_subaru_28', category: 'scout1',
+        title: 'Bright me up!! Stage: Subaru', char: 'Subaru Akehoshi 5★',
+        start: '2028-05-29', end: '2028-06-12', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/c/cd/Gacha_banner_rectangle1_611.png/230px-Gacha_banner_rectangle1_611.png'
+      },
+      {
+        id: 'sc1_bmu_himeru_28', category: 'scout1',
+        title: 'Bright me up!! Stage: HiMERU', char: 'HiMERU 5★',
+        start: '2028-06-12', end: '2028-06-26', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/a/a7/Gacha_banner_rectangle1_613.png/230px-Gacha_banner_rectangle1_613.png'
+      },
+
+      // ==========================================
+      // 3. SCOUT 2 (Theme / Cross Col 2)
+      // ==========================================
+      {
+        id: 'sc2_keibo_ecstasy_26', category: 'scout2',
+        title: 'Cross: Keibo no Hana (Ecstasy)', char: 'Hiyori Tomoe 5★',
+        start: '2026-12-04', end: '2026-12-18', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/9/92/Gacha_banner_rectangle1_536.png/230px-Gacha_banner_rectangle1_536.png'
+      },
+      {
+        id: 'sc2_devoted_pure_26', category: 'scout2',
+        title: 'Cross: devoted to you (PURE)', char: 'Rinne Amagi 5★',
+        start: '2026-12-18', end: '2027-01-01', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/1/1e/Gacha_banner_rectangle1_538.png/230px-Gacha_banner_rectangle1_538.png'
+      },
+      {
+        id: 'sc2_talk_wywh_27', category: 'scout2',
+        title: 'Cross: talk to me (WYWH)', char: 'Nazuna Nito 5★',
+        start: '2027-01-01', end: '2027-01-15', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/0/07/Gacha_banner_rectangle1_542.png/230px-Gacha_banner_rectangle1_542.png'
+      },
+      {
+        id: 'sc2_halo_27', category: 'scout2',
+        title: 'Theme: Ha/Lo', char: 'Ibara Saegusa 5★',
+        start: '2027-01-15', end: '2027-01-29', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/9/90/Gacha_banner_rectangle1_544.png/230px-Gacha_banner_rectangle1_544.png'
+      },
+      {
+        id: 'sc2_unsafe_emulsion_27', category: 'scout2',
+        title: 'Cross: UNsafe (Emulsion)', char: 'Ritsu Sakuma 5★',
+        start: '2027-01-29', end: '2027-02-12', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/9/9d/Gacha_banner_rectangle1_546.png/230px-Gacha_banner_rectangle1_546.png'
+      },
+      {
+        id: 'sc2_ace_kenmei_27', category: 'scout2',
+        title: 'Cross: Almighty ACE (Kenmei)', char: 'Aira Shiratori 5★',
+        start: '2027-02-12', end: '2027-02-26', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/b/bf/Gacha_banner_rectangle1_548.png/230px-Gacha_banner_rectangle1_548.png'
+      },
+      {
+        id: 'sc2_ambiv_empathy_27', category: 'scout2',
+        title: 'Cross: Ambivalence (empathy)', char: 'Chiaki Morisawa 5★',
+        start: '2027-02-26', end: '2027-03-12', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/1/1e/Gacha_banner_rectangle1_550.png/230px-Gacha_banner_rectangle1_550.png'
+      },
+      {
+        id: 'sc2_yau_futou_27', category: 'scout2',
+        title: 'Cross: Yau Crisis (Futou)', char: 'Jun Sazanami 5★',
+        start: '2027-03-12', end: '2027-03-26', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/5/58/Gacha_banner_rectangle1_552.png/230px-Gacha_banner_rectangle1_552.png'
+      },
+      {
+        id: 'sc2_bullwhip_27', category: 'scout2',
+        title: 'Cross: Kouya no Okite (Bullwhip)', char: 'Mika Kagehira 5★',
+        start: '2027-03-26', end: '2027-04-09', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/3/39/Gacha_banner_rectangle1_554.png/230px-Gacha_banner_rectangle1_554.png'
+      },
+      {
+        id: 'sc2_lagu_27', category: 'scout2',
+        title: 'Cross: Modulation (LAGU)', char: 'Leo Tsukinaga 5★',
+        start: '2027-04-09', end: '2027-04-23', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/d/df/Gacha_banner_rectangle1_556.png/230px-Gacha_banner_rectangle1_556.png'
+      },
+      {
+        id: 'sc2_solve_27', category: 'scout2',
+        title: 'Cross: Solidarity (solve)', char: 'Tetora Nagumo 5★',
+        start: '2027-04-23', end: '2027-05-07', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/e/e5/Gacha_banner_rectangle1_558.png/230px-Gacha_banner_rectangle1_558.png'
+      },
+      {
+        id: 'sc2_nessen_27', category: 'scout2',
+        title: 'Theme: Nessen', char: 'Hajime 5★',
+        start: '2027-05-07', end: '2027-05-21', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/c/c3/Gacha_banner_rectangle1_560.png/230px-Gacha_banner_rectangle1_560.png'
+      },
+      {
+        id: 'sc2_rurimatsuri_27', category: 'scout2',
+        title: 'Theme: Ruri Matsuri', char: 'Mayoi Ayase 5★',
+        start: '2027-05-21', end: '2027-06-04', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/b/ba/Gacha_banner_rectangle1_562.png/230px-Gacha_banner_rectangle1_562.png'
+      },
+      {
+        id: 'sc2_oniyasha_27', category: 'scout2',
+        title: 'Theme: Oniyasha', char: 'Kuro Kiryu 5★',
+        start: '2027-06-04', end: '2027-06-18', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/b/b3/Gacha_banner_rectangle1_564.png/230px-Gacha_banner_rectangle1_564.png'
+      },
+      {
+        id: 'sc2_mythos_27', category: 'scout2',
+        title: 'Theme: Mythos -Look back-', char: 'Nagisa Ran 5★',
+        start: '2027-06-18', end: '2027-07-02', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/e/e3/Gacha_banner_rectangle1_566.png/230px-Gacha_banner_rectangle1_566.png'
+      },
+      {
+        id: 'sc2_royal_27', category: 'scout2',
+        title: 'Theme: ROYAL Flush', char: 'Hiiro Amagi 5★',
+        start: '2027-07-02', end: '2027-07-16', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/1/1c/Gacha_banner_rectangle1_568.png/230px-Gacha_banner_rectangle1_568.png'
+      },
+      {
+        id: 'sc2_witchcraft_27', category: 'scout2',
+        title: 'Theme: Witchcraft', char: 'Arashi Narukami 5★',
+        start: '2027-07-16', end: '2027-07-30', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/1/1f/Gacha_banner_rectangle1_570.png/230px-Gacha_banner_rectangle1_570.png'
+      },
+      {
+        id: 'sc2_yoi_27', category: 'scout2',
+        title: 'Theme: Yoi no Kourei-kai', char: 'Izumi 5★',
+        start: '2027-07-30', end: '2027-08-13', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/f/fe/Gacha_banner_rectangle1_572.png/230px-Gacha_banner_rectangle1_572.png'
+      },
+      {
+        id: 'sc2_arcadia_27', category: 'scout2',
+        title: 'Theme: Arcadia', char: 'Midori Takamine 5★',
+        start: '2027-08-13', end: '2027-08-27', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/1/10/Gacha_banner_rectangle1_574.png/230px-Gacha_banner_rectangle1_574.png'
+      },
+      {
+        id: 'sc2_respicias_27', category: 'scout2',
+        title: 'Theme: Respicias', char: 'Hinata Aoi 5★',
+        start: '2027-08-27', end: '2027-09-10', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/6/66/Gacha_banner_rectangle1_576.png/230px-Gacha_banner_rectangle1_576.png'
+      },
+      {
+        id: 'sc2_ginsekai_27', category: 'scout2',
+        title: 'Theme: Ginsekai', char: 'Esu 5★',
+        start: '2027-09-10', end: '2027-09-24', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/41/Gacha_banner_rectangle1_578.png/230px-Gacha_banner_rectangle1_578.png'
+      },
+      {
+        id: 'sc2_arcana_27', category: 'scout2',
+        title: 'Theme: Arcana', char: 'Keito Hasumi 5★',
+        start: '2027-09-24', end: '2027-10-08', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/8/8e/Gacha_banner_rectangle1_580.png/230px-Gacha_banner_rectangle1_580.png'
+      },
+      {
+        id: 'sc2_ichinen_27', category: 'scout2',
+        title: 'Theme: Ichinen Tsuten', char: 'Shiiro Amagi 5★',
+        start: '2027-10-08', end: '2027-10-22', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/f/f2/Gacha_banner_rectangle1_582.png/230px-Gacha_banner_rectangle1_582.png'
+      },
+      {
+        id: 'sc2_tenba_27', category: 'scout2',
+        title: 'Theme: Tenba Koukuu', char: 'Tomoya Mashiro 5★',
+        start: '2027-10-22', end: '2027-11-05', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/49/Gacha_banner_rectangle1_584.png/230px-Gacha_banner_rectangle1_584.png'
+      },
+      {
+        id: 'sc2_sundae_27', category: 'scout2',
+        title: 'Theme: Perfect Sundae', char: 'Kaoru Hakaze 5★',
+        start: '2027-11-05', end: '2027-11-19', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/6/6f/Gacha_banner_rectangle1_586.png/230px-Gacha_banner_rectangle1_586.png'
+      },
+      {
+        id: 'sc2_streaming_27', category: 'scout2',
+        title: 'Theme: Streaming Battle', char: 'Eichi Tenshouin 5★',
+        start: '2027-11-19', end: '2027-12-03', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/47/Gacha_banner_rectangle1_588.png/230px-Gacha_banner_rectangle1_588.png'
+      },
+      {
+        id: 'sc2_orgel_27', category: 'scout2',
+        title: 'Theme: Orgel (Music Box)', char: 'Mika Kagehira 5★',
+        start: '2027-12-03', end: '2027-12-17', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/8/87/Gacha_banner_rectangle1_590.png/230px-Gacha_banner_rectangle1_590.png'
+      },
+      {
+        id: 'sc2_daytoday_27', category: 'scout2',
+        title: 'Theme: Day to Day', char: 'Mao Isara 5★',
+        start: '2027-12-17', end: '2027-12-31', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/0/09/Gacha_banner_rectangle1_592.png/230px-Gacha_banner_rectangle1_592.png'
+      },
+      {
+        id: 'sc2_decorate_28', category: 'scout2',
+        title: 'Theme: Decorate', char: 'Tori Himemiya 5★',
+        start: '2027-12-31', end: '2028-01-14', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/c/c9/Gacha_banner_rectangle1_594.png/230px-Gacha_banner_rectangle1_594.png'
+      },
+      {
+        id: 'sc2_tencode_28', category: 'scout2',
+        title: 'Theme: TEN-CODE', char: 'Chiaki Morisawa 5★',
+        start: '2028-01-14', end: '2028-01-28', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/5/53/Gacha_banner_rectangle1_596.png/230px-Gacha_banner_rectangle1_596.png'
+      },
+      {
+        id: 'sc2_tsukiyo_28', category: 'scout2',
+        title: 'Theme: Akaki Tsukiyo', char: 'HiMERU 5★',
+        start: '2028-01-28', end: '2028-02-11', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/e/e0/Gacha_banner_rectangle1_598.png/230px-Gacha_banner_rectangle1_598.png'
+      },
+      {
+        id: 'sc2_eyefitting_28', category: 'scout2',
+        title: 'Theme: Eye Fitting', char: 'Izumi Sena 5★',
+        start: '2028-02-11', end: '2028-02-25', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/9/95/Gacha_banner_rectangle1_600.png/230px-Gacha_banner_rectangle1_600.png'
+      },
+      {
+        id: 'sc2_kousen_28', category: 'scout2',
+        title: 'Theme: Kousen no Kishi', char: 'Nazuna Nito 5★',
+        start: '2028-02-25', end: '2028-03-10', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/f/f1/Gacha_banner_rectangle1_602.png/230px-Gacha_banner_rectangle1_602.png'
+      },
+      {
+        id: 'sc2_geshi_28', category: 'scout2',
+        title: 'Theme: Geshi Yakaze', char: 'Natsume 5★',
+        start: '2028-03-10', end: '2028-03-24', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/3/39/Gacha_banner_rectangle1_604.png/230px-Gacha_banner_rectangle1_604.png'
+      },
+      {
+        id: 'sc2_unicorn_28', category: 'scout2',
+        title: 'Theme: Unicorn & Rabbit', char: 'Yume 5★',
+        start: '2028-03-24', end: '2028-04-07', color: 'purple',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/e/e8/Gacha_banner_rectangle1_606.png/230px-Gacha_banner_rectangle1_606.png'
+      },
+      {
+        id: 'sc2_lofi_28', category: 'scout2',
+        title: 'Theme: Lo-Fi BEATS', char: 'Jun Sazanami 5★',
+        start: '2028-04-07', end: '2028-04-21', color: 'teal',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/4a/Gacha_banner_rectangle1_608.png/230px-Gacha_banner_rectangle1_608.png'
+      },
+      {
+        id: 'sc2_tokasu_28', category: 'scout2',
+        title: 'Theme: Tokasu Shinai', char: 'Mashu Kuon 5★',
+        start: '2028-04-21', end: '2028-05-05', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/4/40/Gacha_banner_rectangle1_610.png/230px-Gacha_banner_rectangle1_610.png'
+      },
+      {
+        id: 'sc2_petrarch_28', category: 'scout2',
+        title: 'Theme: Ambassador (Petrarch)', char: 'Ibuki 5★',
+        start: '2028-05-05', end: '2028-05-19', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/8/8c/Gacha_banner_rectangle1_612.png/230px-Gacha_banner_rectangle1_612.png'
+      },
+      {
+        id: 'sc2_trump_28', category: 'scout2',
+        title: 'Theme: Trump Soldier & Wizard', char: 'Aira 5★',
+        start: '2028-05-19', end: '2028-06-02', color: 'emerald',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/1/1d/Gacha_banner_rectangle1_614.png/230px-Gacha_banner_rectangle1_614.png'
+      },
+      {
+        id: 'sc2_memeid_28', category: 'scout2',
+        title: 'Theme: MEME:ID', char: 'Kohaku Oukawa 5★',
+        start: '2028-06-02', end: '2028-06-16', color: 'rose',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/e/e1/Gacha_banner_rectangle1_616.png/230px-Gacha_banner_rectangle1_616.png'
+      },
+      {
+        id: 'sc2_motherly_28', category: 'scout2',
+        title: 'Theme: Motherly Power & Performer', char: 'Eichi 5★',
+        start: '2028-06-16', end: '2028-06-30', color: 'amber',
+        image: 'https://huiji-thumb.huijistatic.com/ensemblestars/uploads/thumb/5/57/Gacha_banner_rectangle1_618.png/230px-Gacha_banner_rectangle1_618.png'
+      }
+    ];
+
+    const COLOR_THEMES = {
+      amber:   { bg: 'bg-[#382b14]', rowTint: 'bg-[#2e2920]', text: 'text-amber-300', insetBorder: 'shadow-[inset_4px_0_0_#f59e0b]' },
+      rose:    { bg: 'bg-[#381a24]', rowTint: 'bg-[#2d2126]', text: 'text-rose-300', insetBorder: 'shadow-[inset_4px_0_0_#f43f5e]' },
+      teal:    { bg: 'bg-[#153138]', rowTint: 'bg-[#212d30]', text: 'text-cyan-300', insetBorder: 'shadow-[inset_4px_0_0_#06b6d4]' },
+      purple:  { bg: 'bg-[#291c36]', rowTint: 'bg-[#292330]', text: 'text-purple-300', insetBorder: 'shadow-[inset_4px_0_0_#a855f7]' },
+      emerald: { bg: 'bg-[#163324]', rowTint: 'bg-[#202d26]', text: 'text-emerald-300', insetBorder: 'shadow-[inset_4px_0_0_#10b981]' },
+    };
+
+    const STORAGE_KEY = 'enstars_ak_calc_v5_clean';
+
+    let state = {
+      profile: {
+        dia: 0,
+        tickets: 0,
+        paid: 0,
+        hasPass: false
+      },
+      settings: {
+        hasPhotoBattle: true,
+        hasSociety: true,
+        hasEvent12M: true,
+        showTours: true,
+        tourMissionDia: 600,
+        includeBirthdays: true,
+        extraDaily: 0,
+        daysRange: 570
+      },
+      adjustments: {},
+      customEvents: [],
+      customImages: {}
+    };
+
+    let activeModalDate = null;
+    let activeImgEventId = null;
+
+    function isTourEv(ev) {
+      return ev && (ev.id.startsWith('ev_tour_') || ev.id.startsWith('ev_wt_'));
+    }
+
+    function init() {
+      const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('enstars_ak_calc_v4_bar');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          state = {
+            ...state,
+            ...parsed,
+            profile: { ...state.profile, ...(parsed.profile || {}) },
+            settings: { ...state.settings, ...(parsed.settings || {}) }
+          };
+        } catch (e) {}
+      }
+      syncUI();
+      renderSiteChrome();
+      renderTable();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function syncUI() {
+      document.getElementById('top-dia').value = state.profile.dia;
+      document.getElementById('top-tickets').value = state.profile.tickets;
+      document.getElementById('top-paid').value = state.profile.paid;
+      document.getElementById('chk-pass').checked = state.profile.hasPass;
+
+      document.getElementById('chk-photobattle').checked = state.settings.hasPhotoBattle;
+      document.getElementById('chk-society').checked = state.settings.hasSociety;
+      document.getElementById('chk-event-12m').checked = Boolean(state.settings.hasEvent12M);
+      document.getElementById('chk-tours').checked = Boolean(state.settings.showTours);
+      document.getElementById('set-tour-dia').value = state.settings.tourMissionDia ?? 600;
+      document.getElementById('chk-birthdays').checked = Boolean(state.settings.includeBirthdays);
+      document.getElementById('set-days-range').value = state.settings.daysRange;
+    }
+
+    function updateProfile() {
+      state.profile.dia = Math.max(0, Number(document.getElementById('top-dia').value) || 0);
+      state.profile.tickets = Math.max(0, Number(document.getElementById('top-tickets').value) || 0);
+      state.profile.paid = Math.max(0, Number(document.getElementById('top-paid').value) || 0);
+      state.profile.hasPass = document.getElementById('chk-pass').checked;
+      saveState();
+      renderTable();
+    }
+
+    function updateSettings() {
+      state.settings.hasPhotoBattle = document.getElementById('chk-photobattle').checked;
+      state.settings.hasSociety = document.getElementById('chk-society').checked;
+      state.settings.hasEvent12M = document.getElementById('chk-event-12m').checked;
+      state.settings.showTours = document.getElementById('chk-tours').checked;
+      state.settings.tourMissionDia = Math.max(0, Number(document.getElementById('set-tour-dia').value) || 0);
+      state.settings.includeBirthdays = document.getElementById('chk-birthdays').checked;
+      state.settings.daysRange = Number(document.getElementById('set-days-range').value) || 570;
+      saveState();
+      renderTable();
+    }
+
+    function formatDateISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(d) {
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      return `${months[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')} ${days[d.getDay()]}`;
+    }
+
+    function formatK(num) {
+      if (Math.abs(num) >= 1000) {
+        return (num / 1000).toFixed(1) + 'k';
+      }
+      return String(num);
+    }
+
+    function buildEventColumnMap(dayList, events, categories) {
+      const catList = Array.isArray(categories) ? categories : [categories];
+      const daysCount = dayList.length;
+      const catEvents = events.filter(e => catList.includes(e.category)).sort((a,b) => a.start.localeCompare(b.start));
+      const startsAt = {};
+      const dayEvent = new Array(daysCount).fill(null);
+      const groups = [];
+
+      catEvents.forEach(ev => {
+        const sIdx = dayList.findIndex(d => d.iso >= ev.start && d.iso <= ev.end);
+        if (sIdx === -1) return;
+        let eIdx = sIdx;
+        while (eIdx + 1 < daysCount && dayList[eIdx + 1].iso <= ev.end) eIdx++;
+
+        // Stack overlapping events (2+ days overlap or exact single-day match) into the same cell
+        const overlapGroup = groups.find(g => {
+          const overlapDays = Math.min(eIdx, g.endIdx) - Math.max(sIdx, g.startIdx) + 1;
+          return overlapDays >= 2 || (sIdx === eIdx && sIdx >= g.startIdx && sIdx <= g.endIdx);
+        });
+
+        if (overlapGroup) {
+          overlapGroup.events.push(ev);
+          overlapGroup.endIdx = Math.max(overlapGroup.endIdx, eIdx);
+          return;
+        }
+
+        groups.push({ startIdx: sIdx, endIdx: eIdx, events: [ev] });
+      });
+
+      // Give priority to the newly starting event on changeover day
+      for (let i = 0; i < groups.length; i++) {
+        const g = groups[i];
+        if (i + 1 < groups.length && g.endIdx >= groups[i + 1].startIdx) {
+          g.endIdx = groups[i + 1].startIdx - 1;
+        }
+        if (g.endIdx < g.startIdx) continue;
+
+        let firstFree = g.startIdx;
+        while (firstFree <= g.endIdx && dayEvent[firstFree] !== null) firstFree++;
+        if (firstFree > g.endIdx) continue;
+
+        let lastFree = firstFree;
+        while (lastFree + 1 <= Math.min(g.endIdx, daysCount - 1) && dayEvent[lastFree + 1] === null) lastFree++;
+
+        const span = lastFree - firstFree + 1;
+        startsAt[firstFree] = { startIdx: firstFree, endIdx: lastFree, span, events: g.events };
+        for (let k = firstFree; k <= lastFree; k++) dayEvent[k] = g.events[0];
+      }
+
+      return { startsAt, dayEvent };
+    }
+
+    function renderEventSpanCell(eventsInput, span, compact = false, extraHtml = '') {
+      const events = Array.isArray(eventsInput) ? eventsInput : [eventsInput];
+      const primaryEv = events[0];
+      const primaryTheme = COLOR_THEMES[primaryEv.color] || COLOR_THEMES.teal;
+
+      const getImg = ev => normalizeImageUrl(state.customImages[ev.id] !== undefined ? state.customImages[ev.id] : ev.image);
+      const bgEv = events.find(e => getImg(e));
+      const bgImgUrl = bgEv ? getImg(bgEv) : '';
+
+      const padClass = compact ? 'p-2' : 'p-2.5';
+
+      const cardsHtml = events.map((ev, idx) => {
+        const imgUrl = getImg(ev);
+        const theme = COLOR_THEMES[ev.color] || COLOR_THEMES.teal;
+        const delBtn = ev.isCustom ? `<button onclick="deleteCustomEv('${ev.id}')" class="text-rose-400 text-[10px] ml-1 shrink-0">✕</button>` : '';
+        const divider = idx > 0 ? 'pt-2 mt-1 border-t border-white/15' : '';
+        return `
+          <div class="flex flex-col gap-1 ${divider}">
+            <div class="flex items-start justify-between gap-1 leading-tight">
+              <span class="font-medium text-[11.5px] ${theme.text} drop-shadow">${escapeHtml(ev.title)}</span>
+              ${delBtn}
+            </div>
+            <div class="text-[10.5px] text-neutral-200 leading-tight drop-shadow">${escapeHtml(ev.char)}</div>
+            ${imgUrl
+              ? `<div class="relative group mt-0.5">
+                   <img src="${escapeHtml(imgUrl)}" class="w-full h-auto block rounded border border-white/20 shadow-md" onerror="this.style.display='none'" />
+                   <button onclick="openImgModal('${ev.id}')" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 bg-black/80 text-white text-[10px] px-1.5 py-0.5 rounded transition">🖼</button>
+                 </div>`
+              : `<button onclick="openImgModal('${ev.id}')" class="mt-0.5 w-full py-0.5 bg-black/30 hover:bg-black/50 border border-dashed border-neutral-500 rounded text-[10px] text-neutral-300 transition">
+                   🖼 Set Image
+                 </button>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <td rowspan="${span}" style="height: 1px;" class="p-0 align-top border-r border-[#383838] relative overflow-hidden">
+          <div class="relative w-full h-full min-h-full ${padClass} ${primaryTheme.insetBorder} ${bgImgUrl ? 'bg-[#1a1a1a]' : primaryTheme.bg} overflow-hidden flex flex-col gap-1">
+            ${bgImgUrl ? `<div style="background-image: url('${escapeHtml(bgImgUrl)}');" class="absolute inset-0 bg-cover bg-center blur-md scale-125 opacity-35 pointer-events-none"></div>` : ''}
+            <div class="relative z-10 flex flex-col gap-1">
+              ${cardsHtml}
+              ${extraHtml}
+            </div>
+          </div>
+        </td>
+      `;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('calendar-body');
+      const daysCount = state.settings.daysRange;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const dayList = [];
+      for (let i = 0; i < daysCount; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        dayList.push({
+          idx: i,
+          dateObj: d,
+          iso: formatDateISO(d),
+          label: formatDisplayDate(d),
+          dayOfWeek: d.getDay(),
+          isFirstOfMonth: d.getDate() === 1
+        });
+      }
+
+      const dailyBase = 50 +
+        (state.profile.hasPass ? 150 : 0) +
+        (state.settings.hasPhotoBattle ? 50 : 0);
+      document.getElementById('daily-calc-preview').textContent = `+${dailyBase} Dia / day (base)`;
+
+      const allEvents = [
+        ...DEFAULT_EVENTS.filter(e => state.settings.showTours || !isTourEv(e)),
+        ...(state.customEvents || [])
+      ];
+      const mainMap = buildEventColumnMap(dayList, allEvents, 'main');
+      const scout1Map = buildEventColumnMap(dayList, allEvents, ['scout1', 'scout']);
+      const scout2Map = buildEventColumnMap(dayList, allEvents, 'scout2');
+
+      let curDia = state.profile.dia;
+      let curTickets = state.profile.tickets;
+      let curPaid = state.profile.paid;
+
+      const simRows = [];
+      let maxPulls = 1;
+
+      const diaIco = iconHtml('dia', 'w-3 h-3');
+      const ticketIco = iconHtml('ticket', 'w-3 h-3');
+      const tourMissionBonus = Math.max(0, Number(state.settings.tourMissionDia) || 0);
+
+      dayList.forEach(day => {
+        let diaGain = dailyBase;
+        let ticketGain = 0;
+        let noteBadges = [];
+
+        const bMonth = day.dateObj.getMonth() + 1;
+        const bDay = day.dateObj.getDate();
+        const todaysBdays = BIRTHDAYS.filter(b => b.m === bMonth && b.d === bDay);
+
+        if (todaysBdays.length > 0 && state.settings.includeBirthdays) {
+          todaysBdays.forEach(b => {
+            diaGain += 350;
+            const shortName = b.name.split(' ')[0];
+            noteBadges.push(`<span class="text-amber-300 text-[10.5px] whitespace-nowrap inline-flex items-center gap-0.5">🎂 ${escapeHtml(shortName)} +350${diaIco}</span>`);
+          });
+        }
+
+        allEvents
+          .filter(e => e.category === 'main' && e.end === day.iso)
+          .forEach(ev => {
+            if (state.settings.hasEvent12M) {
+              diaGain += 800;
+              noteBadges.push(`<span class="text-purple-300 text-[10.5px] whitespace-nowrap inline-flex items-center gap-0.5">🏆 1.2M +800${diaIco}</span>`);
+            }
+            if (isTourEv(ev) && tourMissionBonus > 0) {
+              diaGain += tourMissionBonus;
+              noteBadges.push(`<span class="text-cyan-300 text-[10.5px] whitespace-nowrap inline-flex items-center gap-0.5">🗺 Tour +${tourMissionBonus}${diaIco}</span>`);
+            }
+          });
+
+        if (day.isFirstOfMonth && state.settings.hasPhotoBattle) {
+          diaGain += 1400;
+          noteBadges.push(`<span class="text-amber-300 text-[10.5px] whitespace-nowrap inline-flex items-center gap-0.5">Photo +1.4k${diaIco}</span>`);
+        }
+        if (day.dayOfWeek === 0 && state.settings.hasSociety) {
+          diaGain += 50;
+          noteBadges.push(`<span class="text-sky-300 text-[10.5px] whitespace-nowrap inline-flex items-center gap-0.5">Soc +50${diaIco}</span>`);
+        }
+        if (day.dayOfWeek === 1 && state.settings.hasSociety) {
+          diaGain += 200;
+          ticketGain += 2;
+          noteBadges.push(`<span class="text-emerald-400 text-[10.5px] whitespace-nowrap inline-flex items-center gap-0.5">Soc +200${diaIco} +2${ticketIco}</span>`);
+        }
+
+        const adj = state.adjustments[day.iso] || {};
+        const adjDia = Number(adj.dia) || 0;
+        const adjTickets = Number(adj.tickets) || 0;
+        const adjPaid = Number(adj.paid) || 0;
+
+        curDia += diaGain + adjDia;
+        curTickets += ticketGain + adjTickets;
+        curPaid += adjPaid;
+
+        if (adjDia !== 0) {
+          noteBadges.push(`<span class="px-1 py-0.5 rounded text-[10px] whitespace-nowrap inline-flex items-center gap-0.5 ${adjDia < 0 ? 'bg-rose-950 text-rose-300 border border-rose-800' : 'bg-emerald-950 text-emerald-300 border border-emerald-800'}">${adjDia > 0 ? '+' : ''}${adjDia}${diaIco}</span>`);
+        }
+        if (adjTickets !== 0) {
+          noteBadges.push(`<span class="px-1 py-0.5 rounded text-[10px] whitespace-nowrap inline-flex items-center gap-0.5 bg-green-950 text-green-300 border border-green-800">${adjTickets > 0 ? '+' : ''}${adjTickets}${ticketIco}</span>`);
+        }
+        if (adj.note) {
+          noteBadges.push(`<span class="text-[10.5px] text-neutral-300 italic">${escapeHtml(adj.note)}</span>`);
+        }
+
+        const diaPulls = Math.floor(Math.max(0, curDia) / 350);
+        const ticketPulls = Math.max(0, curTickets);
+        const totalPulls = diaPulls + ticketPulls;
+
+        if (totalPulls > maxPulls) maxPulls = totalPulls;
+
+        simRows.push({
+          day,
+          curDia,
+          curTickets,
+          curPaid,
+          diaPulls,
+          ticketPulls,
+          totalPulls,
+          noteBadges
+        });
+      });
+
+      let html = '';
+
+      simRows.forEach(row => {
+        const { day, curDia, curTickets, curPaid, diaPulls, ticketPulls, totalPulls, noteBadges } = row;
+
+        const scaleMax = Math.max(60, maxPulls);
+        const barWidthPct = totalPulls > 0 ? Math.max(5, Math.min(100, (totalPulls / scaleMax) * 100)) : 0;
+        const blueShare = totalPulls > 0 ? (diaPulls / totalPulls) * 100 : 100;
+        const greenShare = 100 - blueShare;
+
+        // --- COL 1: MAIN EVENT ---
+        let tdMain = '';
+        if (mainMap.startsAt[day.idx]) {
+          const { events, span } = mainMap.startsAt[day.idx];
+          tdMain = renderEventSpanCell(events, span, false);
+        } else if (!mainMap.dayEvent[day.idx]) {
+          tdMain = `<td class="bg-[#222222]"></td>`;
+        }
+
+        // --- COL 2: SCOUT 1 ---
+        let tdScout1 = '';
+        if (scout1Map.startsAt[day.idx]) {
+          const { events, span } = scout1Map.startsAt[day.idx];
+          tdScout1 = renderEventSpanCell(events, span, true);
+        } else if (!scout1Map.dayEvent[day.idx]) {
+          tdScout1 = `<td class="bg-[#232323]"></td>`;
+        }
+
+        // --- COL 3: SCOUT 2 ---
+        let tdScout2 = '';
+        if (scout2Map.startsAt[day.idx]) {
+          const { events, span } = scout2Map.startsAt[day.idx];
+          tdScout2 = renderEventSpanCell(events, span, true);
+        } else if (!scout2Map.dayEvent[day.idx]) {
+          tdScout2 = `<td class="bg-[#222222]"></td>`;
+        }
+
+        const activeMain = mainMap.dayEvent[day.idx];
+        const rowBg = activeMain
+          ? (COLOR_THEMES[activeMain.color]?.rowTint || 'bg-[#262626]')
+          : (day.idx % 2 === 0 ? 'bg-[#252525]' : 'bg-[#292929]');
+
+        const pullsBarHtml = `
+          <div class="relative w-full py-0.5 cursor-pointer group flex items-center" onclick="openDayModal('${day.iso}', '${day.label}')">
+            <div style="width: ${barWidthPct.toFixed(1)}%;" class="absolute inset-y-0 left-0 flex rounded overflow-hidden shadow-sm transition-all duration-150 pointer-events-none">
+              <div style="width: ${blueShare.toFixed(1)}%" class="bg-[#3277b5] group-hover:bg-[#3d8ad1]"></div>
+              <div style="width: ${greenShare.toFixed(1)}%" class="bg-[#5b873e] group-hover:bg-[#6da14b]"></div>
+            </div>
+            <div class="relative z-10 flex items-center whitespace-nowrap px-1.5 gap-2">
+              <span class="min-w-[48px] text-white text-xs drop-shadow-sm">${totalPulls} pulls</span>
+              <span class="text-white/60 text-[11px] drop-shadow-sm">${ticketPulls} + ${diaPulls}</span>
+            </div>
+          </div>
+        `;
+
+        const diaBadgeBg = curDia < 0 ? 'bg-rose-700 text-white' : 'bg-[#24638c] hover:bg-[#2c78a8] text-white';
+
+        html += `
+          <tr class="${rowBg} transition-colors">
+            ${tdMain}
+            ${tdScout1}
+            ${tdScout2}
+            <td class="py-1 px-2 text-xs whitespace-nowrap">
+              <span class="text-neutral-200">${day.label}</span>
+            </td>
+            <td class="py-1 px-2 whitespace-nowrap">${pullsBarHtml}</td>
+            <td class="py-1 px-2 cursor-pointer" onclick="openDayModal('${day.iso}', '${day.label}')">
+              ${noteBadges.length ? `<div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">${noteBadges.join('')}</div>` : '<span class="text-[10px] text-neutral-600 hover:text-neutral-400">+ note</span>'}
+            </td>
+            <td class="py-1 px-1.5 text-center">
+              <button onclick="openDayModal('${day.iso}', '${day.label}')" class="w-full py-0.5 px-1 rounded ${diaBadgeBg} text-xs shadow-sm transition">
+                ${formatK(curDia)}
+              </button>
+            </td>
+            <td class="py-1 px-1.5 text-center">
+              <button onclick="openDayModal('${day.iso}', '${day.label}')" class="w-full py-0.5 px-1 rounded bg-[#4c8c30] hover:bg-[#5ca63c] text-white text-xs shadow-sm transition">
+                ${curTickets}
+              </button>
+            </td>
+            <td class="py-1 px-1.5 text-center">
+              <button onclick="openDayModal('${day.iso}', '${day.label}')" class="w-full py-0.5 px-1 rounded bg-[#a8862c] hover:bg-[#bf9934] text-white text-xs shadow-sm transition">
+                ${curPaid}
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    // --- MODALS ---
+    function openDayModal(iso, label) {
+      activeModalDate = iso;
+      document.getElementById('dm-title').textContent = `Adjust Date: ${label}`;
+      const adj = state.adjustments[iso] || {};
+      document.getElementById('dm-dia').value = adj.dia || '';
+      document.getElementById('dm-tickets').value = adj.tickets || '';
+      document.getElementById('dm-paid').value = adj.paid || '';
+      document.getElementById('dm-note').value = adj.note || '';
+
+      document.getElementById('day-modal').classList.remove('hidden');
+      document.getElementById('day-modal').classList.add('flex');
+    }
+    function closeDayModal() {
+      document.getElementById('day-modal').classList.add('hidden');
+      document.getElementById('day-modal').classList.remove('flex');
+      activeModalDate = null;
+    }
+    function quickAdjust(type, amount, label) {
+      if (!activeModalDate) return;
+      if (!state.adjustments[activeModalDate]) {
+        state.adjustments[activeModalDate] = { dia: 0, tickets: 0, paid: 0, note: '' };
+      }
+      state.adjustments[activeModalDate][type] = (state.adjustments[activeModalDate][type] || 0) + amount;
+      if (!state.adjustments[activeModalDate].note && label) {
+        state.adjustments[activeModalDate].note = label;
+      }
+      saveState();
+      closeDayModal();
+      renderTable();
+    }
+    function saveDayModal() {
+      if (!activeModalDate) return;
+      state.adjustments[activeModalDate] = {
+        dia: Number(document.getElementById('dm-dia').value) || 0,
+        tickets: Number(document.getElementById('dm-tickets').value) || 0,
+        paid: Number(document.getElementById('dm-paid').value) || 0,
+        note: document.getElementById('dm-note').value.trim()
+      };
+      saveState();
+      closeDayModal();
+      renderTable();
+    }
+    function clearDayAdjustment() {
+      if (!activeModalDate) return;
+      delete state.adjustments[activeModalDate];
+      saveState();
+      closeDayModal();
+      renderTable();
+    }
+
+    function openAddEventModal() {
+      document.getElementById('ev-modal').classList.remove('hidden');
+      document.getElementById('ev-modal').classList.add('flex');
+    }
+    function closeAddEventModal() {
+      document.getElementById('ev-modal').classList.add('hidden');
+      document.getElementById('ev-modal').classList.remove('flex');
+    }
+    function saveNewEvent() {
+      const title = document.getElementById('ev-title').value.trim();
+      const char = document.getElementById('ev-char').value.trim();
+      const cat = document.getElementById('ev-cat').value;
+      const color = document.getElementById('ev-color').value;
+      const start = document.getElementById('ev-start').value;
+      const end = document.getElementById('ev-end').value;
+      const image = document.getElementById('ev-img').value.trim();
+      if (!title || !start || !end) return alert('Enter Title, Start and End date!');
+
+      state.customEvents.push({
+        id: 'cust_' + Date.now(),
+        title,
+        char: char || 'Custom Event',
+        category: cat,
+        color,
+        start,
+        end: end < start ? start : end,
+        image,
+        isCustom: true
+      });
+      document.getElementById('ev-title').value = '';
+      document.getElementById('ev-char').value = '';
+      document.getElementById('ev-img').value = '';
+      saveState();
+      closeAddEventModal();
+      renderTable();
+    }
+    function deleteCustomEv(id) {
+      state.customEvents = state.customEvents.filter(e => e.id !== id);
+      saveState();
+      renderTable();
+    }
+
+    function openImgModal(evId) {
+      activeImgEventId = evId;
+      const allEvents = [...DEFAULT_EVENTS, ...(state.customEvents || [])];
+      const ev = allEvents.find(e => e.id === evId);
+      const bday = BIRTHDAYS.find(b => b.id === evId);
+      let cur = '';
+      if (state.customImages[evId] !== undefined) {
+        cur = state.customImages[evId];
+      } else if (evId.startsWith('site_')) {
+        cur = SITE_IMAGES[evId.replace('site_', '')] || '';
+      } else if (ev) {
+        cur = ev.image;
+      } else if (bday) {
+        cur = bday.img;
+      }
+      document.getElementById('img-url-input').value = cur;
+      document.getElementById('img-modal').classList.remove('hidden');
+      document.getElementById('img-modal').classList.add('flex');
+    }
+    function closeImgModal() {
+      document.getElementById('img-modal').classList.add('hidden');
+      document.getElementById('img-modal').classList.remove('flex');
+      activeImgEventId = null;
+    }
+    function saveEventImg() {
+      if (!activeImgEventId) return;
+      const val = document.getElementById('img-url-input').value.trim();
+      if (val) {
+        state.customImages[activeImgEventId] = val;
+      } else {
+        delete state.customImages[activeImgEventId];
+      }
+      saveState();
+      closeImgModal();
+      renderSiteChrome();
+      renderTable();
+    }
+
+    function openIconsModal() {
+      ['mascot', 'dia', 'ticket', 'paid', 'card'].forEach(key => {
+        const sid = 'site_' + key;
+        const val = state.customImages[sid] !== undefined ? state.customImages[sid] : SITE_IMAGES[key];
+        document.getElementById('ic-' + key).value = val || '';
+      });
+      document.getElementById('icons-modal').classList.remove('hidden');
+      document.getElementById('icons-modal').classList.add('flex');
+    }
+    function closeIconsModal() {
+      document.getElementById('icons-modal').classList.add('hidden');
+      document.getElementById('icons-modal').classList.remove('flex');
+    }
+    function saveIconsModal() {
+      ['mascot', 'dia', 'ticket', 'paid', 'card'].forEach(key => {
+        const val = document.getElementById('ic-' + key).value.trim();
+        const sid = 'site_' + key;
+        if (val) {
+          state.customImages[sid] = val;
+        } else {
+          delete state.customImages[sid];
+        }
+      });
+      saveState();
+      closeIconsModal();
+      renderSiteChrome();
+      renderTable();
+    }
+    function resetIconsModal() {
+      ['mascot', 'dia', 'ticket', 'paid', 'card'].forEach(key => {
+        delete state.customImages['site_' + key];
+        document.getElementById('ic-' + key).value = '';
+      });
+      saveState();
+      closeIconsModal();
+      renderSiteChrome();
+      renderTable();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `enstars-calc-${formatDateISO(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state = {
+            ...state,
+            ...parsed,
+            profile: { ...state.profile, ...(parsed.profile || {}) },
+            settings: { ...state.settings, ...(parsed.settings || {}) }
+          };
+          saveState();
+          syncUI();
+          renderSiteChrome();
+          renderTable();
+          alert('Backup restored!');
+        } catch (err) { alert('Invalid backup file!'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    init();
+  </script>
+</body>
+</html>
