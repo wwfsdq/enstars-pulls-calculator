@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -72,7 +73,7 @@
 
         <label class="flex items-center gap-2 bg-[#e5e5e5] text-[#222] rounded px-3.5 py-1.5 cursor-pointer select-none shadow-sm hover:bg-white transition">
           <input type="checkbox" id="chk-pass" onchange="updateProfile()" class="w-4 h-4 accent-sky-600" />
-          <span class="text-sm font-medium">VIP I</span>
+          <span class="text-sm font-medium">card</span>
           <span class="flex items-center" data-icon="card" data-icon-size="w-5 h-5"></span>
         </label>
       </div>
@@ -110,6 +111,14 @@
           <div class="text-[10px] text-neutral-400">
             Includes: Sun check-in (+50), Mon shop (+1 ticket), weekly task chest (+200, +1 ticket).
           </div>
+        </div>
+      </label>
+
+      <label class="flex items-start gap-2 cursor-pointer text-neutral-200">
+        <input type="checkbox" id="chk-login" onchange="updateSettings()" class="mt-0.5 accent-sky-500" />
+        <div>
+          <span class="text-neutral-100">7-Day Login Bonus</span>
+          <span class="text-emerald-400 text-[11px] ml-1">(Wed +50 Dia, Sun +100 Dia)</span>
         </div>
       </label>
 
@@ -183,11 +192,10 @@
       <div class="bg-[#242424] border border-[#3d3d3d] rounded p-2 text-[11px] space-y-1.5">
         <div class="text-amber-300 font-medium">⚠️ Excluded from calculations (for now):</div>
         <ul class="list-disc pl-4 space-y-0.5 text-neutral-400">
-          <li><strong>Starry Live:</strong> Random gift box drops.</li>
+          <li><strong>Starry Live:</strong> Random gift box drops (RNG).</li>
           <li><strong>Weekly Share:</strong> Reset bonus (+100 Dia / Mon).</li>
-          <li><strong>VIP I Purchase Bonus:</strong> Upfront +300 Paid Dia upon renewal.</li>
+          <li><strong>Card Purchase Bonus:</strong> Upfront +300 Paid Dia upon renewal.</li>
           <li><strong>Weekend Shared Live:</strong> Friend co-op bonuses.</li>
-          <li><strong>Standard Login Calendar:</strong> 7-day streak and total milestone check-ins.</li>
           <li><strong>Stories &amp; First Clears:</strong> High Score trophies and song Full Combos.</li>
         </ul>
         <div class="text-[10px] text-neutral-400 italic pt-1 border-t border-neutral-800">
@@ -197,7 +205,7 @@
         <!-- ВОТ ЭТА СТРОЧКА С ПОЧТОЙ: -->
         <div class="text-[11px] text-neutral-300 pt-1.5 border-t border-neutral-700/60 flex items-center gap-1.5">
           <span>✉️</span>
-          <span>Spotted an error or have questions? Email: <a href="mailto:твоя_почта@gmail.com" class="text-sky-400 hover:text-sky-300 underline">ffvvvcxd45@gmail.com</a></span>
+          <span>Spotted an error or have questions? Email: <a href="mailto:ffvvvcxd45@gmail.com" class="text-sky-400 hover:text-sky-300 underline">ffvvvcxd45@gmail.com</a></span>
         </div>
 
       </div>
@@ -1333,6 +1341,7 @@
       settings: {
         hasPhotoBattle: true,
         hasSociety: true,
+        hasLoginBonus: false,
         hasEvent12M: true,
         showTours: true,
         tourMissionDia: 600,
@@ -1382,6 +1391,7 @@
 
       document.getElementById('chk-photobattle').checked = state.settings.hasPhotoBattle;
       document.getElementById('chk-society').checked = state.settings.hasSociety;
+      document.getElementById('chk-login').checked = Boolean(state.settings.hasLoginBonus);
       document.getElementById('chk-event-12m').checked = Boolean(state.settings.hasEvent12M);
       document.getElementById('chk-tours').checked = Boolean(state.settings.showTours);
       document.getElementById('set-tour-dia').value = state.settings.tourMissionDia ?? 600;
@@ -1401,6 +1411,7 @@
     function updateSettings() {
       state.settings.hasPhotoBattle = document.getElementById('chk-photobattle').checked;
       state.settings.hasSociety = document.getElementById('chk-society').checked;
+      state.settings.hasLoginBonus = document.getElementById('chk-login').checked;
       state.settings.hasEvent12M = document.getElementById('chk-event-12m').checked;
       state.settings.showTours = document.getElementById('chk-tours').checked;
       state.settings.tourMissionDia = Math.max(0, Number(document.getElementById('set-tour-dia').value) || 0);
@@ -1609,6 +1620,14 @@
         if (day.isFirstOfMonth && state.settings.hasPhotoBattle) {
           diaGain += 1400;
           noteBadges.push(`<span class="text-amber-300 text-[10.5px] whitespace-nowrap inline-flex items-center gap-0.5">Photo +1.4k${diaIco}</span>`);
+        }
+        if (day.dayOfWeek === 3 && state.settings.hasLoginBonus) {
+          diaGain += 50;
+          noteBadges.push(`<span class="text-sky-300 text-[10.5px] whitespace-nowrap inline-flex items-center gap-0.5">Login +50${diaIco}</span>`);
+        }
+        if (day.dayOfWeek === 0 && state.settings.hasLoginBonus) {
+          diaGain += 100;
+          noteBadges.push(`<span class="text-sky-300 text-[10.5px] whitespace-nowrap inline-flex items-center gap-0.5">Login +100${diaIco}</span>`);
         }
         if (day.dayOfWeek === 0 && state.settings.hasSociety) {
           diaGain += 50;
@@ -1959,3 +1978,4 @@
   </script>
 </body>
 </html>
+```
